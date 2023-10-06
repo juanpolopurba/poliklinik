@@ -1,0 +1,5 @@
+{
+  "five-server.root": "${C:\\xampp\\htdocs\\Poliklinik}", // Set root directory to the workspace folder
+  "five-server.port": 5500, // Set the port number (default is 8000)
+  "five-server.phpPath": "C:\\xampp\\php\\php.exe"
+}

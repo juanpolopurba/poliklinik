@@ -1,0 +1,138 @@
+<?php echo $this->session->flashdata('message') ?>
+<?php echo validation_errors(); ?>
+<div class="container py-5 mx-auto">
+    <?php foreach ($queryPasienTrx as $pasien) : ?>
+        <form id="formUser" action="<?= base_url() . '/home/updateDiagnosa/' . $pasien->trxId ?>" method="POST" enctype="multipart/form-data">
+            <!-- Start Left Form -->
+            <div class="col-md mx-5">
+                <div class="row">
+                    <div class="col pb-1">
+                        <span class="h2">Input Data Diagnosa</span>
+                    </div>
+                    <div class="col text-end pt-3">
+                        <span class="h4"><?= date("d-m-Y / h:i:s") ?></span>
+                    </div>
+                    <hr>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class=" mb-3">
+                            <label for="id_share" class="form-label control-label">ID SHARE</label>
+                            <input type="text" name="id_share" class="form-control" id="id_share" value="<?= $pasien->id_share; ?>" readonly>
+                            <input type="hidden" name="created_by" value="<?= $login['nama']; ?>">
+                            <input type="hidden" name="created_at" value="<?= date("Y-m-d H:i:s"); ?>">
+                            <input type="hidden" name="trxId" value="<?= $pasien->trxId; ?>">
+                        </div>
+                        <div class=" mb-3">
+                            <label for="nama" class="form-label control-label">Nama Pasien</label>
+                            <input type="text" name="nama" class="form-control" id="nama" autocomplete="off" value="<?= $pasien->nama; ?>" readonly>
+                        </div>
+                        <div class=" mb-3">
+                            <label for="umur" class="form-label control-label">Usia</label>
+                            <input type="text" class="form-control" id="umur" name="umur" value="<?= $pasien->umur; ?>" readonly>
+                            <input type="hidden" name="update_at" value="<?= date("Y-m-d H:i:s"); ?>">
+                        </div>
+                        <div class=" mb-3">
+                            <label for="Jk" class="form-label control-label">Jenis Kelamin</label>
+                            <input type="text" name="Jk" class="form-control" id="Jk" autocomplete="off" value="<?= $pasien->Jk; ?>" readonly>
+                        </div>
+                        <div class=" mb-3">
+                            <label for="tensi_drh" class="form-label control-label">Tensi Darah</label>
+                            <input type="text" name="tensi_drh" class="form-control" id="tensi_drh" autocomplete="off" value="<?= $pasien->tensi_drh; ?>" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="keluhan" class="form-label control-label">Keluhan</label>
+                            <textarea name="keluhan" class="form-control" id="keluhan" rows="3"><?= $pasien->keluhan; ?></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <div id="multiple-diagnosa" class="border px-2 py-2">
+                                <div class="row mb-1">
+                                    <div class="col">
+                                        <label for="KetDiagnosa" class="form-label control-label">Input Diagnosa</label>
+                                    </div>
+                                    <div class="col text-end">
+                                        <button type="button" class="btn btn-primary btn-sm d-inline" id="tambah-diagnosa" onclick="addInputDiagnosa()"><i class='fas fa-plus'></i></button>
+                                    </div>
+                                </div>
+                                <datalist id="dataDiagnosa">
+                                    <?php foreach ($diagnosa as $diag) { ?>
+                                        <option value="<?= $diag->KetDiagnosa; ?>" data-id="<?= $diag->IdDiagnosa; ?>"></option>
+                                    <?php } //query All Data Diagnosa
+                                    ?>
+                                </datalist>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="terapi" class="form-label control-label">Terapi</label>
+                            <textarea name="terapi" class="form-control" id="terapi" rows="3" placeholder="Masukkan Terapi yang harus dijalani"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <div id="multiple-obat" class="border px-2 py-2">
+                                <div class="row mb-1">
+                                    <div class="col">
+                                        <label for="KetObat" class="form-label control-label">Input Obat</label>
+                                    </div>
+                                    <div class="col text-end">
+                                        <button type="button" class="btn btn-primary btn-sm d-inline" id="tambah-obat" onclick="addInputObat()"><i class='fas fa-plus'></i></button>
+                                    </div>
+                                </div>
+                                <datalist id="dataObat">
+                                    <?php foreach ($obat as $obt) { ?>
+                                        <option value="<?= $obt->NamaObt; ?>" data-id="<?= $obt->IdObt; ?>"></option>
+                                    <?php } //query All Data Diagnosa
+                                    ?>
+                                </datalist>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <?php endforeach; ?>
+</div>
+<footer class="d-flex justify-content-end sticky-bottom pt-3 pb-3 pe-0" style="bottom: 0;
+            width: 100%;
+            left: 0;">
+    <div class="container text-end p-0 m-0 pe-5">
+        <div class="row p-0 m-0">
+            <div class="col"></div>
+            <div class="col"></div>
+            <div class="col p-0 m-0"><a class="btn btn-lg btn-danger fw-bold  my-1 mx-auto" href="<?= base_url('home')  ?>">Tutup</a>
+                <button type="submit" class="btn btn-lg btn-success fw-bold mx-auto" onclick="submitResultUser(event)">Simpan Perubahan</button>
+            </div>
+
+        </div>
+    </div>
+</footer>
+</form>
+
+<!-- Auto Tambah Box Input Start -->
+<script>
+    var inputCount = 0;
+
+    function addInputDiagnosa() {
+        inputCount++;
+        var newInput = '<div class="mt-3 mb-3 row align-items-center"><div class="col"><input type="text" class="form-control" name="KetDiagnosa[]" id="KetDiagnosa' + inputCount + '" list="dataDiagnosa" autocomplete="off" placeholder="Masukkan Diagnosa ' + inputCount + '" oninput="selectDiagnosa(this)"></div><div class="col-auto"><button type="button" class="btn btn-danger btn-sm" onclick="removeInput(this)"><i class="fas fa-times"></i></button></div></div>';
+        document.getElementById('multiple-diagnosa').insertAdjacentHTML('beforeend', newInput);
+    }
+
+    function addInputObat() {
+        inputCount++;
+        var newInput = '<div class="row d-flex"><div class="col"><label for="Obat" class="form-label control-label">Nama Obat</label><input type="text" class="form-control" name="Obat[]" id="Obat' + inputCount + '" list="dataObat" autocomplete="off" placeholder="Nama Obat"></div><div class="col"><label for="satuan" class="form-label control-label">Satuan</label><input type="text" name="satuan[]" id="satuan" class="form-control" placeholder="Satuan" ></div><div class="col"><label for="quantity" class="form-label control-label">Jumlah Obat</label><input type="text" name="quantity[]" id="quantity" class="form-control" placeholder="Jumlah Obat" ></div><div class="col-auto px-auto py-3"><button type="button" class="btn btn-sm btn-danger" onclick="removeInput(this)"><i class="fas fa-times"></i></button></div></div>';
+        document.getElementById('multiple-obat').insertAdjacentHTML('beforeend', newInput);
+    }
+
+    function removeInput(buttonElement) {
+        var inputContainer = buttonElement.parentElement.parentElement;
+        inputContainer.remove();
+    }
+</script>
+<!-- Auto Tambah Box Input End -->
+
+
+
+</body>
+
+
+</html>

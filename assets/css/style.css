@@ -1,0 +1,57 @@
+select[id='hour'] {
+    font-size: 25px;
+    text-align: center;
+    border-radius: 5px;
+}
+
+.inputnumber {
+    font-size: 30px;
+}
+.center-block {
+    display: table;
+    /* Instead of display:block */
+    margin-left: auto;
+    margin-right: auto;
+}
+#tombol{
+    font-size: 30px;
+}
+
+/* Style Card Halaman Data Karyawan Start */
+.card-content .card-body i{
+    font-size: 5rem !important;
+    opacity: 0.1;
+    margin-left: 30% !important;
+}
+
+.card-content .card-body h3{
+    font-size: 2rem;
+}
+
+/* Style Card Halaman Data Karyawan End */
+
+/* tagify */
+.tagify{    
+    width: 100%;
+    max-width: 700px;
+  }
+  
+  .tagify--outside{
+      border: 0;
+  }
+  
+  .tagify--outside .tagify__input{
+    order: -1;
+    flex: 100%;
+    border: 1px solid var(--tags-border-color);
+    margin-bottom: 1em;
+    transition: .1s;
+  }
+  
+  .tagify--outside .tagify__input:hover{ border-color:var(--tags-hover-border-color); }
+  .tagify--outside.tagify--focus .tagify__input{
+    transition:0s;
+    border-color: var(--tags-focus-border-color);
+  }
+  
+/* Tagify  */
