@@ -68,55 +68,6 @@ class Home extends CI_Controller
     }
 
     // Start Index Dokter
-
-    function updatePasienDokter()
-    {
-        $this->inputRequired('diagnosa', 'Data Diagnosa');
-
-        if ($this->form_validation->run() == false) {
-            $this->session->set_flashdata('message', "<script>Swal.fire(
-                'Gagal',
-                'Data Gagal Di Tambahkan',
-                'error'
-                )</script>");
-            header('Location: ' . base_url() . 'home/');
-        } else {
-            if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-                // Mengambil data yang dikirimkan melalui input "diagnosa"
-                $diagnosaData = $_POST['diagnosa'];
-
-                // Mengakses data "id" dari setiap item dalam array JSON
-                foreach ($diagnosaData as $item) {
-                    $data = [
-                        'IdDiagnosa' => $item['id'],
-                        'DiagnosaDesc' => implode(', ', array_column(json_decode($this->input->post('diagnosa["value"]')), 'value')),
-                        'created_by' => $this->input->post('petugas'),
-                        'created_at' => date("Y-m-d H:i:s")
-                    ];
-                    $table = 'tbl_pasien';
-                    $where = ['trxId' => $this->input->post('trxId')];
-                    $insert = $this->M_Visual->update_data($where, $table, $data);
-                }
-
-                if (!$insert) {
-                    $this->session->set_flashdata('message', "<script>Swal.fire(
-                        'Gagal',
-                        'Data Gagal Di Tambahkan',
-                        'error'
-                        )</script>");
-                    header('Location: ' . base_url() . 'home/');
-                } else {
-                    $this->session->set_flashdata('message', "<script>Swal.fire(
-                        'Berhasil',
-                        'Data Berhasil Di Tambahkan',
-                        'success'
-                        )</script>");
-                    header('Location: ' . base_url() . 'home/');
-                }
-            }
-        }
-    }
-
     function inputResep($trxId)
     {
         $data['login'] = $this->login;
@@ -182,31 +133,31 @@ class Home extends CI_Controller
             }
 
             $insertDataTblResep = [
-                'trxId' => $this->input->post('trxId'),
-                'IdObt' => implode(', ', $obtId),
-                'KeteranganObt' => implode(', ', $this->input->post('Obat[]')),
-                'satuan' => implode(', ', $this->input->post('satuan[]')),
-                'quantity' => implode(', ', $this->input->post('quantity[]')),
-                'created_by' => $this->input->post('created_by'),
-                'created_at' => $this->input->post('created_at'),
+                'trxId' => htmlspecialchars($this->input->post('trxId')),
+                'IdObt' => htmlspecialchars(implode(', ', $obtId)),
+                'KeteranganObt' => htmlspecialchars(implode(', ', $this->input->post('Obat[]'))),
+                'satuan' => htmlspecialchars(implode(', ', $this->input->post('satuan[]'))),
+                'quantity' => htmlspecialchars(implode(', ', $this->input->post('quantity[]'))),
+                'created_by' => htmlspecialchars($this->input->post('created_by')),
+                'created_at' => htmlspecialchars($this->input->post('created_at')),
             ];
 
             $insertDataTblDiagnosa = [
-                'trxId' => $this->input->post('trxId'),
-                'idDiagnosa' => implode(', ', $diagId),
-                'KetDiagnosa' => implode(', ', $this->input->post('KetDiagnosa[]')),
-                'created_by' => $this->input->post('created_by'),
-                'created_at' => $this->input->post('created_at'),
+                'trxId' => htmlspecialchars($this->input->post('trxId')),
+                'idDiagnosa' => htmlspecialchars(implode(', ', $diagId)),
+                'KetDiagnosa' => htmlspecialchars(implode(', ', $this->input->post('KetDiagnosa[]'))),
+                'created_by' => htmlspecialchars($this->input->post('created_by')),
+                'created_at' => htmlspecialchars($this->input->post('created_at')),
             ];
             $updateDataTblPasien = [
                 'keluhan' => htmlspecialchars($this->input->post('keluhan')),
                 'diagnosa' => 'Y',
                 'resep' => 'Y',
-                'created_by' => $this->input->post('created_by'),
-                'created_at' => $this->input->post('created_at'),
+                'created_by' => htmlspecialchars($this->input->post('created_by')),
+                'created_at' => htmlspecialchars($this->input->post('created_at')),
             ];
 
-            $where = ['trxId' => $this->input->post('trxId')];
+            $where = ['trxId' => htmlspecialchars($this->input->post('trxId'))];
             $update = $this->M_Visual->update_data($where, 'tbl_pasien', $updateDataTblPasien);
             $insert_diag = $this->M_Visual->TambahData('tbl_diagnosa', $insertDataTblDiagnosa);
             $insert_resep = $this->M_Visual->TambahData('tbl_resep', $insertDataTblResep);
@@ -237,20 +188,20 @@ class Home extends CI_Controller
 
         if ($status == 'Proses') {
             $data = [
-                'status' => 'Selesai'
+                'status' => 'Selesai Pemeriksaan'
             ];
 
             $this->M_Visual->update_data($where, $table, $data);
             $this->session->set_flashdata('message', '<div class="alert alert-success alert-dismissible fade show" role="alert">
                 <strong>Data Berhasil Diubah!</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>');
             redirect('home/');
-        } else if ($status == 'Selesai') {
+        } else if ($status == 'Selesai Pemeriksaan') {
             $this->session->set_flashdata('message', '<div class="alert alert-warning alert-dismissible fade show" role="alert">
-                <strong>Pasien Sudah Selesai Pemeriksaan!</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>');
+                <strong>Pasien Telah Melakukan Pemeriksaan!</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>');
             redirect('home/');
         } else {
             $this->session->set_flashdata('message', '<div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <strong>Data Berhasil Diperbarui!</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>');
+                <strong>Pasien Telah Selesai Pengobatan!</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>');
             redirect('home/');
         }
     }
@@ -265,8 +216,43 @@ class Home extends CI_Controller
         echo json_encode($data);
     }
 
-    function homePasien()
+    function tombolSelesai($trxId)
     {
+        $data['login'] = $this->login;
+        $status = $this->M_Visual->getStatus($trxId);
+        $where = ['trxId' => $trxId];
+        $table = 'tbl_pasien';
+
+        if ($status == 'Selesai Pemeriksaan') {
+            $data = [
+                'status' => 'Selesai Pengobatan'
+            ];
+
+            $this->M_Visual->update_data($where, $table, $data);
+            $this->session->set_flashdata('message', '<div class="alert alert-success alert-dismissible fade show" role="alert">
+                <strong>Pasien Telah Selesai Pengobatan!</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>');
+            redirect('home/');
+        } else if ($status == 'Proses') {
+            $this->session->set_flashdata('message', '<div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <strong>Pasien Belum Selesai Pemeriksaan!</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>');
+            redirect('home/');
+        } else {
+            $this->session->set_flashdata('message', '<div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <strong>Pasien Telah Selesai Pengobatan!</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>');
+            redirect('home/');
+        }
+    }
+    //End index Petugas
+
+    //Start Data Pasien
+    public function dataPasien()
+    {
+        $data['login'] = $this->login;
+        $data['title'] = 'POLIKLINIK';
+        $data['diagnosa'] = $this->M_Visual->getDataDiagnosa();
+        $data['queryPasienTbl'] = $this->M_Visual->getPasienTbl();
+        $this->load->view('template/header', $data);
+        $this->load->view('home/pasien/dataPasien');
     }
 
     function InputDataPasien()
@@ -404,7 +390,7 @@ class Home extends CI_Controller
 		<strong>Data Berhasil Dihapus!</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>');
         redirect('home/');
     }
-    //End index Petugas
+    //End Data Pasien
     // End Index
 
     // Start Data Petugas

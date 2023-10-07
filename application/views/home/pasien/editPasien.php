@@ -67,8 +67,8 @@
                                 </div>
 
                                 <div class="float-end py-5">
-                                    <a class="btn btn-danger fw-bold mx-2" href="<?= base_url() . 'home' ?>"><i class="fas fa-times"></i> Tutup</a>
-                                    <button type="submit" class="btn btn-success fw-bold" onclick="submitResultUser(event)"> <i class='fas fa-plus-circle'> </i> Tambah Data</button>
+                                    <a class="btn btn-danger fw-bold mx-2" href="<?= base_url() . 'home' ?>"><i class="fas fa-times"></i> Batal</a>
+                                    <button type="submit" class="btn btn-success fw-bold" onclick="submitResultUser(event)"> <i class='far fa-save'> </i> Simpan</button>
                                 </div>
                             </div>
                         </div>
