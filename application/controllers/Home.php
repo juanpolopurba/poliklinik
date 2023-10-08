@@ -68,18 +68,6 @@ class Home extends CI_Controller
     }
 
     // Start Index Dokter
-    function inputResep($trxId)
-    {
-        $data['login'] = $this->login;
-        $data['title'] = 'Input Resep';
-        $data['diagnosa'] = $this->M_Visual->getDataDiagnosa();
-        $data['queryPasienTrx'] = $this->M_Visual->getPasienTrx($trxId);
-        $data['allObat'] = $this->M_Visual->getObatTbm();
-
-        $this->load->view('template/header', $data);
-        $this->load->view('home/dokter/inputResep');
-    }
-
     function debuging()
     {
         $this->load->view('home/debug');
@@ -132,6 +120,23 @@ class Home extends CI_Controller
                 }
             }
 
+            $suratRujuk = $this->input->post('suratRujuk');
+            $suratSakit = $this->input->post('suratSakit');
+
+            if (!empty($suratSakit)) {
+                $suratSakit = 'Y';
+                $suratRujuk = 'N';
+            } else if (!empty($suratRujuk)) {
+                $suratRujuk = 'Y';
+                $suratSakit = 'N';
+            } elseif (!empty($suratRujuk) && !empty($suratSakit)) {
+                $suratRujuk = 'Y';
+                $suratSakit = 'Y';
+            } else {
+                $suratRujuk = 'N';
+                $suratSakit = 'N';
+            }
+
             $insertDataTblResep = [
                 'trxId' => htmlspecialchars($this->input->post('trxId')),
                 'IdObt' => htmlspecialchars(implode(', ', $obtId)),
@@ -151,6 +156,8 @@ class Home extends CI_Controller
             ];
             $updateDataTblPasien = [
                 'keluhan' => htmlspecialchars($this->input->post('keluhan')),
+                'suratRujuk' => htmlspecialchars($suratRujuk),
+                'suratSakit' => htmlspecialchars($suratSakit),
                 'diagnosa' => 'Y',
                 'resep' => 'Y',
                 'created_by' => htmlspecialchars($this->input->post('created_by')),
@@ -253,6 +260,12 @@ class Home extends CI_Controller
         $data['queryPasienTbl'] = $this->M_Visual->getPasienTbl();
         $this->load->view('template/header', $data);
         $this->load->view('home/pasien/dataPasien');
+    }
+
+    function dataDiagnosaByTrx($trxId)
+    {
+        $data['login'] = $this->login;
+        $data['pasienById'] = $this->M_Visual->getDiagnosaByTrx($trxId);
     }
 
     function InputDataPasien()

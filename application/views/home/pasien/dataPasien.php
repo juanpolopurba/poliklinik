@@ -9,7 +9,7 @@
                         <h1 class="text-center">DATA PASIEN</h1>
                     </div>
                     <div class="card-footer d-flex justify-content-center bg-white">
-                        <a href="<?= base_url('/home') ?>" class="mx-1"><button type="button" class="btn btn-primary tombolTambahData text-center fw-bold">
+                        <a href="<?= base_url('/home/dataPasien') ?>" class="mx-1"><button type="button" class="btn btn-primary tombolTambahData text-center fw-bold">
                                 <i class="fa fa-retweet"></i> Refresh
                             </button></a>
                     </div>
@@ -60,11 +60,29 @@
                             <?php echo $pasien->tglRegis ?>
                         </td>
                         <td>
-                            <?php if ($pasien->diagnosa == 'Y') { ?>
-                                <button class="btn btn-sm btn-info fw-bold mb-1">Diagnosa <i class="fas fa-check"></i> </button>
-                            <?php } else { ?>
-                                <button class="btn btn-sm btn-danger fw-bold mb-1">Diagnosa <i class="fas fa-times"></i> </button>
-                            <?php } ?>
+                            <!-- Percabangan status keterangan pasien START -->
+                            <?php if ($pasien->diagnosa == 'Y') : ?>
+                                <button class="btn btn-sm btn-info fw-bold mb-1">Diagnosa & Resep <i class="fas fa-check"></i> </button>
+                            <?php else : ?>
+                                <button class="btn btn-sm btn-danger fw-bold mb-1">Diagnosa & Resep <i class="fas fa-times"></i> </button>
+                            <?php endif; ?>
+                            <!-- Percabangan status keterangan pasien END -->
+
+                            <!-- Percabangan status keterangan pasien START -->
+                            <?php if ($pasien->suratSakit == 'Y') : ?>
+                                <button class="btn btn-sm btn-info fw-bold mb-1">Surat Sakit <i class="fas fa-check"></i> </button>
+                            <?php else : ?>
+                                <button class="btn btn-sm btn-danger fw-bold mb-1">Surat Sakit <i class="fas fa-times"></i> </button>
+                            <?php endif; ?>
+                            <!-- Percabangan status keterangan pasien END -->
+
+                            <!-- Percabangan status keterangan pasien START -->
+                            <?php if ($pasien->suratRujuk == 'Y') : ?>
+                                <button class="btn btn-sm btn-info fw-bold mb-1">Surat Rujuk <i class="fas fa-check"></i> </button>
+                            <?php else : ?>
+                                <button class="btn btn-sm btn-danger fw-bold mb-1">Surat Rujuk <i class="fas fa-times"></i> </button>
+                            <?php endif; ?>
+                            <!-- Percabangan status keterangan pasien END -->
                         </td>
                         <td>
                             <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') { ?>
@@ -79,8 +97,9 @@
                                 <?php endif; //endif button edit dan hapus pasien 
                                 ?>
                             <?php } elseif ($login['roleId'] == 'DOKTER') { ?>
-                                <a href="<?= base_url('home/inputDiagnosa/' . $pasien->trxId); ?>" class="btn btn-sm btn-primary fw-bold mb-1"><i class="fa fa-file-medical"></i> Diagnosa & Resep</a>
-                                <a href="<?= base_url('home/tombolProses/' . $pasien->trxId); ?>" class="btn btn-sm btn-success fw-bold mb-1">Selesaikan Pemeriksaan</a>
+                                <button type="button" class="btn btn-sm btn-primary fw-bold mb-1" data-bs-toggle="modal" data-bs-target="#staticBackdrop<?= $pasien->trxId; ?>">
+                                    <i class="fa fa-user"></i> Data Pasien
+                                </button>
                             <?php } else { ?>
                                 <button type="button" class="btn btn-sm btn-danger fw-bold">TIDAK ADA HAK AKSES !</button>
                             <?php } ?>
@@ -143,6 +162,10 @@
                                                 <label for=" dokterKlinik" class="form-label control-label">Dokter Poliklinik</label>
                                                 <input type="text" name="dokterKlinik" class="form-control" readonly id="dokterKlinik" value="<?= $pasien->created_by ?>" readonly>
                                             </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="ketDiagnosa">Keterangan Diagnosa</label>
+                                            <textarea name="ketDiagnosa" id="ketDiagnosa" cols="30" rows="10"></textarea>
                                         </div>
                                     </div>
                                 </form>

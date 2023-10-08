@@ -78,11 +78,11 @@ unset($_SESSION['trxId']);
                         </a>
                         <ul class="nav-item dropdown-menu">
                             <?php if ($login['roleId'] == 'DOKTER' || $login['roleId'] == 'ADMIN') { ?>
-                                <li><a class="dropdown-item" href="<?= base_url('home'); ?>">Data Pasien</a></li>
+                                <li><a class="dropdown-item" href="<?= base_url('home/dataPasien'); ?>">Data Pasien</a></li>
                                 <li><a class="dropdown-item" href="<?= base_url('home/dataDiagnosa'); ?>">Data Diagnosa</a></li>
                                 <li><a class="dropdown-item" href="<?= base_url('home/dataObat'); ?>">Data Obat</a></li>
                             <?php } elseif ($login['roleId'] == 'SUPERUSER') { ?>
-                                <li><a class="dropdown-item" href=" <?= base_url('home'); ?>">Data Pasien</a></li>
+                                <li><a class="dropdown-item" href=" <?= base_url('home/dataPasien'); ?>">Data Pasien</a></li>
                                 <li><a class="dropdown-item" href="<?= base_url('home/dataUser'); ?>">Data Petugas</a></li>
                                 <li><a class="dropdown-item" href="<?= base_url('home/dataDiagnosa'); ?>">Data Diagnosa</a></li>
                                 <li><a class="dropdown-item" href=" <?= base_url('home/dataObat'); ?>">Data Obat</a></li>

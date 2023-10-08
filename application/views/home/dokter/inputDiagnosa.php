@@ -43,6 +43,17 @@
                     </div>
                     <div class="col-md-6">
                         <div class="mb-3">
+                            <label for="" class="form-label control-label d-block">Keterangan Surat</label>
+                            <div class="form-check form-check-inline me-5">
+                                <input type="checkbox" name="suratSakit" id="cbSuratSakit" class="form-check-input me-1" value="Y">
+                                <label for="cbSuratSakit" class="form-check-label">Surat Sakit</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input type="checkbox" name="suratRujuk" id="cbSuratRujuk" class="form-check-input me-1" value="Y">
+                                <label for="cbSuratRujuk" class="form-check-label">Surat Rujuk</label>
+                            </div>
+                        </div>
+                        <div class="mb-3">
                             <label for="keluhan" class="form-label control-label">Keluhan</label>
                             <textarea name="keluhan" class="form-control" id="keluhan" rows="3"><?= $pasien->keluhan; ?></textarea>
                         </div>
@@ -91,7 +102,7 @@
             </div>
         <?php endforeach; ?>
 </div>
-<footer class="d-flex justify-content-end sticky-bottom pt-3 pb-3 pe-0" style="bottom: 0;
+<footer class="d-flex justify-content-end pt-3 pb-3 pe-0" style="bottom: 0;
             width: 100%;
             left: 0;">
     <div class="container text-end p-0 m-0 pe-5">

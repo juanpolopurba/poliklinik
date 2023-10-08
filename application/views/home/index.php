@@ -1,12 +1,12 @@
-    <div class="px-4 container-fluid">
+    <div class="container-fluid px-4 py-4">
         <div class="py-0 d-inline">
             <div class="row mb-3 justify-content-center">
                 <div class="col">
                 </div>
-                <div class="col-lg-3">
-                    <div class="card title-data border-0    ">
+                <div class="col-lg-4">
+                    <div class="card title-data border-0">
                         <div class="card-header bg-white">
-                            <h1 class="text-center">DATA PASIEN</h1>
+                            <h1 class="text-center">ANTRIAN PASIEN</h1>
                         </div>
                         <div class="card-footer d-flex justify-content-center bg-white">
                             <a href="<?= base_url('/home') ?>" class="mx-1"><button type="button" class="btn btn-primary tombolTambahData text-center fw-bold">
@@ -79,11 +79,15 @@
                             <?php } ?>
                         </td>
                         <td>
+                            <!-- Percabangan : role id user = dokter/admin START-->
                             <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') { ?>
+
                                 <!-- Button Triger Modal Data Pasien Start -->
                                 <button type="button" class="btn btn-sm btn-primary fw-bold mb-1" data-bs-toggle="modal" data-bs-target="#dataPasien<?= $pasien->trxId; ?>">
                                     <i class="fa fa-user"></i> Data Pasien
                                 </button>
+
+                                <!-- Percabangan : pasien telah didiagnosa atau belum START -->
                                 <?php if ($pasien->diagnosa !== 'Y') : ?>
                                     <!-- Button Triger Modal Edit Data Pasien Start-->
                                     <a href="<?= base_url('home/editDataPasien/') ?><?= $pasien->idPasien; ?>" class="btn btn-sm btn-secondary fw-bold mb-1"><i class="fa fa-edit"></i> Ubah Data</a>
@@ -92,13 +96,27 @@
                                     <a href="<?= base_url('home/tombolSelesai/' . $pasien->trxId); ?>" class="btn btn-sm btn-success fw-bold mb-1">Selesaikan Pengobatan</a>
                                 <?php endif; //endif button edit dan hapus pasien 
                                 ?>
+                                <!-- Percabangan : pasien telah didiagnosa atau belum END -->
 
                             <?php } elseif ($login['roleId'] == 'DOKTER') { ?>
-                                <a href="<?= base_url('home/inputDiagnosa/' . $pasien->trxId); ?>" class="btn btn-sm btn-primary fw-bold mb-1"><i class="fa fa-file-medical"></i> Diagnosa & Resep</a>
-                                <a href="<?= base_url('home/tombolProses/' . $pasien->trxId); ?>" class="btn btn-sm btn-success fw-bold mb-1">Selesaikan Pemeriksaan</a>
+
+                                <!-- percabangan : status pasien = selesai pengobatan -->
+                                <?php if ($pasien->status == 'Selesai Pengobatan') : ?>
+                                    <button type="button" class="btn btn-sm btn-primary fw-bold mb-1" data-bs-toggle="modal" data-bs-target="#dataPasien<?= $pasien->trxId; ?>">
+                                        <i class="fa fa-user"></i> Data Pasien
+                                    </button>
+                                <?php else : ?>
+                                    <a href="<?= base_url('home/inputDiagnosa/' . $pasien->trxId); ?>" class="btn btn-sm btn-primary fw-bold mb-1"><i class="fa fa-file-medical"></i> Diagnosa & Resep</a>
+                                    <a href="<?= base_url('home/tombolProses/' . $pasien->trxId); ?>" class="btn btn-sm btn-success fw-bold mb-1">Selesaikan Pemeriksaan</a>
+                                <?php endif; //endif status = selesai pengobatan 
+                                ?>
+                                <!-- percabangan : status pasien = selesai pengobatan -->
+
                             <?php } else { ?>
                                 <button type="button" class="btn btn-sm btn-danger fw-bold">TIDAK ADA HAK AKSES !</button>
-                            <?php } ?>
+                            <?php } //endif role id = dokter/admin 
+                            ?>
+                            <!-- Percabangan : role id user = dokter/admin END-->
                         </td>
                     </tr>
                     <!-- Static Backdrop Modal Data Pasien Start -->
