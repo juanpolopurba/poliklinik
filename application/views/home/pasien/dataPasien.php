@@ -4,14 +4,13 @@
             <div class="col">
             </div>
             <div class="col-lg-3">
-                <div class="card title-data border-0    ">
+                <div class="card title-data border-0">
                     <div class="card-header bg-white">
                         <h1 class="text-center">DATA PASIEN</h1>
                     </div>
                     <div class="card-footer d-flex justify-content-center bg-white">
-                        <a href="<?= base_url('/home/dataPasien') ?>" class="mx-1"><button type="button" class="btn btn-primary tombolTambahData text-center fw-bold">
-                                <i class="fa fa-retweet"></i> Refresh
-                            </button></a>
+                        <a href="<?= base_url('/home') ?>" class="btn btn-info fw-bold"><i class="fas fa-house-user"></i> Dashboard</a>
+                        <a href="<?= base_url('/home/dataPasien') ?>" class="mx-1 btn btn-primary fw-bold"><i class="fa fa-retweet"></i> Refresh</a>
                     </div>
                 </div>
             </div>
@@ -86,20 +85,14 @@
                         </td>
                         <td>
                             <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') { ?>
-                                <!-- Button Triger Modal Data Pasien Start -->
-                                <button type="button" class="btn btn-sm btn-primary fw-bold mb-1" data-bs-toggle="modal" data-bs-target="#staticBackdrop<?= $pasien->trxId; ?>">
-                                    <i class="fa fa-user"></i> Data Pasien
-                                </button>
+                                <a href="<?= base_url('home/dataBerobat/' . $pasien->trxId); ?>" class="btn btn-sm btn-primary fw-bold mb-1"><i class="fa fa-user"></i> Data Pasien</a>
                                 <?php if ($pasien->diagnosa !== 'Y') : ?>
-                                    <!-- Button Triger Modal Edit Data Pasien Start-->
                                     <a href="<?= base_url('home/editDataPasien/') ?><?= $pasien->idPasien; ?>" class="btn btn-sm btn-secondary fw-bold mb-1"><i class="fa fa-edit"></i> Ubah Data</a>
                                     <a class="btn btn-sm btn-danger fw-bold mb-1" onclick="deleteResult('<?= base_url('home/pasienDelete/') ?><?= $pasien->idPasien ?>');"><i class="fa fa-trash"></i> Hapus</a>
                                 <?php endif; //endif button edit dan hapus pasien 
                                 ?>
                             <?php } elseif ($login['roleId'] == 'DOKTER') { ?>
-                                <button type="button" class="btn btn-sm btn-primary fw-bold mb-1" data-bs-toggle="modal" data-bs-target="#staticBackdrop<?= $pasien->trxId; ?>">
-                                    <i class="fa fa-user"></i> Data Pasien
-                                </button>
+                                <a href="<?= base_url('home/dataBerobat/' . $pasien->trxId); ?>" class="btn btn-sm btn-primary fw-bold mb-1"><i class="fa fa-user"></i> Data Pasien</a>
                             <?php } else { ?>
                                 <button type="button" class="btn btn-sm btn-danger fw-bold">TIDAK ADA HAK AKSES !</button>
                             <?php } ?>
@@ -108,7 +101,7 @@
                 <?php endif; ?>
                 <!-- Static Backdrop Modal Data Pasien Start -->
                 <div class="modal fade" id="staticBackdrop<?= $pasien->trxId; ?>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+                    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
                         <div class="modal-content">
                             <div class="modal-header">
                                 <strong>
@@ -119,7 +112,7 @@
                             <div class="modal-body">
                                 <form action="">
                                     <div class="row">
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
                                             <div class="mb-2">
                                                 <label for="id_share" class="form-label control-label">ID SHARE</label>
                                                 <input type="text" name="id_share" class="form-control" id="id_share" autocomplete="off" value="<?= $pasien->id_share ?>" onkeypress='return event.charCode >=48 && event.charCode <=57' readonly>
@@ -141,7 +134,7 @@
                                                 <input type="text" class="form-control" id="tglRegis" name="tglRegis" value="<?= $pasien->tglRegis; ?>" disabled>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
                                             <div class="mb-2">
                                                 <label for="posisi" class="form-label control-label">Departemen</label>
                                                 <input type="text" name="posisi" class="form-control" id="posisi" readonly autocomplete="off" value="<?= $pasien->posisi; ?>">
@@ -163,9 +156,9 @@
                                                 <input type="text" name="dokterKlinik" class="form-control" readonly id="dokterKlinik" value="<?= $pasien->created_by ?>" readonly>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
-                                            <label for="ketDiagnosa">Keterangan Diagnosa</label>
-                                            <textarea name="ketDiagnosa" id="ketDiagnosa" cols="30" rows="10"></textarea>
+                                        <div class="col-md-4">
+                                            <label for="ketDiagnosa" class="form-label control-label">Keterangan Diagnosa</label>
+                                            <textarea name="ketDiagnosa" class="form-control" id="ketDiagnosa" cols="30" rows="5" readonly></textarea>
                                         </div>
                                     </div>
                                 </form>

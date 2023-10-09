@@ -3,17 +3,20 @@
         <div class="row mb-3 justify-content-center">
             <div class="col">
             </div>
-            <div class="col-lg-3">
-                <div class="card title-data border-0    ">
+            <div class="col-lg-5">
+                <div class="card title-data border-0">
                     <div class="card-header bg-white">
                         <h1 class="text-center">DATA DIAGNOSA</h1>
                     </div>
                     <div class="card-footer d-flex justify-content-center bg-white">
-                        <a href="<?= base_url('/home/dataDiagnosa') ?>" class="mx-1"><button type="button" class="btn btn-primary tombolTambahData text-center fw-bold">
+                        <a href="<?= base_url('/home') ?>" class="mx-1"><button type="button" class="btn btn-info tombolTambahData text-center fw-bold">
+                                <i class="fas fa-house-user"></i> Dashboard
+                            </button></a>
+                        <a href="<?= base_url('/home/dataDiagnosa') ?>" class="me-1"><button type="button" class="btn btn-primary tombolTambahData text-center fw-bold">
                                 <i class="fa fa-retweet"></i> Refresh
                             </button></a>
                         <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') : ?>
-                            <a type="button" class="btn btn-success tombolTambahData text-center fw-bold mb-3" data-bs-toggle="modal" data-bs-target="#staticBackdropDiagnosa">
+                            <a type="button" class="btn btn-success tombolTambahData text-center fw-bold mb-3" data-bs-toggle="modal" data-bs-target="#inputDiagnosa">
                                 <i class='fas fa-plus-circle'></i> Input Data Diagnosa
                             </a>
                         <?php endif; ?>
@@ -27,11 +30,11 @@
 
     <?php echo $this->session->flashdata('message') ?>
     <?php echo validation_errors(); ?>
-    <table class="table-hover table table-bordered text-center boder border-dark" id="tbl_diagnosa" border="1">
+    <table class="table table-hover table table-bordered text-center boder border-dark" id="tbl_diagnosa" border="1">
         <thead>
             <tr>
                 <th class="no-sort bg-primary text-white text-center align-middle border border-dark">No</th>
-                <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Diagnosa Deskripsi</th>
+                <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Nama Diagnosa</th>
                 <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Aksi</th>
 
             </tr>
@@ -52,7 +55,9 @@
                     <td>
                         <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') { ?>
                             <!-- Button Triger Modal Edit Data obat Start-->
-                            <a class="btn btn-sm btn-secondary fw-bold mb-1" href="<?= base_url('home/editObat/') . $diag->IdDiagnosa; ?>"><i class="fa fa-edit"></i> Ubah Data</a>
+                            <button type="button" class="btn btn-sm btn-secondary fw-bold mb-1" data-bs-toggle="modal" data-bs-target="#editDiagnosa<?= $diag->IdDiagnosa; ?>">
+                                <i class="fa fa-edit"></i> Ubah Data
+                            </button>
                             <!-- Button Triger Modal Edit Data obat End-->
                             <a class="btn btn-sm btn-danger fw-bold mb-1" onclick="deleteResult('<?= base_url('home/deleteDataObat/') ?><?= $diag->IdDiagnosa ?>');"><i class="fa fa-trash"></i> Hapus</a>
                         <?php } elseif ($login['roleId'] == 'DOKTER') { ?>
@@ -80,7 +85,7 @@
                                 <form action="<?= base_url('home/inputDiagnosa'); ?>" method="post" id="formUser">
                                     <div class="row mb-2">
                                         <div class="mb-2">
-                                            <label for="KetDiagnosa" class="form-label control-label">Input Data Diagnosa</label>
+                                            <label for="KetDiagnosa" class="form-label control-label">Nama Diagnosa</label>
                                             <textarea type="text" class="form-control" name="KetDiagnosa" id="KetDiagnosa" rows="3" readonly><?= $diag->KetDiagnosa; ?></textarea>
                                             <input type="hidden" name="created_at" id="created_at" value="<?= date("Y-m-d H:i:s"); ?>">
                                         </div>
@@ -98,11 +103,76 @@
                     </div>
                 </div>
                 <!-- Static Backdrop Modal Data Resep Obat End -->
+
+                <!-- Static Backdrop Modal Edit Data Diagnosa Start -->
+                <div class="modal fade" id="editDiagnosa<?= $diag->IdDiagnosa; ?>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-md">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <strong>
+                                    <h5 class="modal-title" id="staticBackdropLabel">Edit Data Diagnosa | <?= date("Y-m-d H:i:s") ?></h5>
+                                </strong>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form action="<?= base_url('home/inputDiagnosa'); ?>" method="post" id="formUser">
+                                    <div class="row mb-2">
+                                        <div class="mb-2">
+                                            <label for="KetDiagnosa" class="form-label control-label">Nama Diagnosa</label>
+                                            <input type="text" class="form-control" name="KetDiagnosa" id="KetDiagnosa" value="<?= $diag->KetDiagnosa; ?>"></input>
+                                            <input type="hidden" name="created_at" id="created_at" value="<?= date("Y-m-d H:i:s"); ?>">
+                                        </div>
+                                        <div class="mb-2">
+                                            <label for="created_by" class="form-label control-label">Petugas Input Data</label>
+                                            <input type="text" name="created_by" id="created_by" class="form-control" value="<?= $diag->created_by ?>" readonly>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer"><button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tutup</button>
+                                <button type="submit" class="btn btn-success fw-bold" onclick="submitResultUser(event);"><i class='far fa-save'></i> Simpan Data</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Static Backdrop Modal Edit Data Obat End -->
             <?php endforeach;
             // foreach $diagnosa
             ?>
         </tbody>
     </table>
+    <!-- Modal Input Diagnosa START -->
+    <div class="modal fade" id="inputDiagnosa" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-md">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <strong>
+                        <h5 class="modal-title" id="staticBackdropLabel">Tambah Data Diagnosa | <?= date("Y-m-d H:i:s") ?></h5>
+                    </strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="<?= base_url('home/inputDiagnosa'); ?>" method="post" id="formUser">
+                        <div class="row mb-2">
+                            <div class="mb-2">
+                                <label for="KetDiagnosa" class="form-label control-label">Nama Diagnosa</label>
+                                <input type="text" name="KetDiagnosa" id="KetDiagnosa" class="form-control">
+                                <input type="hidden" name="created_at" id="created_at" value="<?= date("Y-m-d H:i:s"); ?>">
+                            </div>
+                            <div class="mb-2">
+                                <label for="created_by" class="form-label control-label">Petugas Input Data</label>
+                                <input type="text" name="created_by" id="created_by" class="form-control" value="<?= $diag->created_by ?>" readonly>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tutup</button>
+                    <button type="submit" class="btn btn-success fw-bold" onclick="submitResultUser(event);"><i class='fas fa-plus-circle'> </i> Tambah Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal Input Diagnosa END -->
 </div>
 
 <script>

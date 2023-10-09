@@ -68,11 +68,6 @@ class Home extends CI_Controller
     }
 
     // Start Index Dokter
-    function debuging()
-    {
-        $this->load->view('home/debug');
-    }
-
     function inputDiagnosa($trxId)
     {
         $data['login'] = $this->login;
@@ -255,11 +250,23 @@ class Home extends CI_Controller
     public function dataPasien()
     {
         $data['login'] = $this->login;
-        $data['title'] = 'POLIKLINIK';
+        $data['title'] = 'DATA PASIEN';
         $data['diagnosa'] = $this->M_Visual->getDataDiagnosa();
         $data['queryPasienTbl'] = $this->M_Visual->getPasienTbl();
         $this->load->view('template/header', $data);
         $this->load->view('home/pasien/dataPasien');
+    }
+
+    function dataBerobat($trxId)
+    {
+        $data['login'] = $this->login;
+        $data['title'] = 'DATA KUNJUNGAN';
+        $data['diagnosa'] = $this->M_Visual->getDataDiagnosa();
+        $data['queryPasienTrx'] = $this->M_Visual->getPasienTrx($trxId);
+        $data['queryDiagnosaTrx'] = $this->M_Visual->getDiagnosaByTrx($trxId);
+        $data['resepByTrx'] = $this->M_Visual->getResepByTrx($trxId);
+        $this->load->view('template/header', $data);
+        $this->load->view('home/pasien/dataBerobat');
     }
 
     function dataDiagnosaByTrx($trxId)
@@ -748,6 +755,28 @@ class Home extends CI_Controller
         $data['diagnosa'] = $this->M_Visual->getDataDiagnosa();
         $this->load->view('template/header', $data);
         $this->load->view('home/diagnosa/dataDiagnosa', $data);
+    }
+
+    function inputDataDiagnosa()
+    {
+        $data['login'] = $this->login;
+
+        $this->inputRequired('KetDiagnosa', 'Keterangan Diagnosa');
+
+        if ($this->form_validation->run() == false) {
+            $this->session->set_flashdata('message', "<script>Swal.fire(
+                'Gagal',
+                'Data Gagal Di Tambahkan',
+                'error'
+                )</script>");
+            header('Location: ' . base_url() . 'home/dataDiagnosa');
+        } else {
+            $data = [
+                'KetDiagnosa' => htmlspecialchars($this->input->post('KetDiagnosa')),
+            ];
+
+            $insertData = $this->M_Visual->TambahData('tbm_diagnosa', $data);
+        }
     }
 
     // End Diagnosa

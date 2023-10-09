@@ -23,19 +23,22 @@ USE `dbklinik`;
 CREATE TABLE IF NOT EXISTS `tbl_diagnosa` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `trxId` varchar(50) NOT NULL,
-  `idDiagnosa` varchar(50) DEFAULT NULL,
+  `idDiagnosa` varchar(50) NOT NULL,
   `KetDiagnosa` varchar(255) NOT NULL,
+  `terapi` varchar(255) NOT NULL,
   `created_by` varchar(50) NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `trxId` (`trxId`)
-) ENGINE=InnoDB AUTO_INCREMENT=40 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=78 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Dumping data for table dbklinik.tbl_diagnosa: ~3 rows (approximately)
-REPLACE INTO `tbl_diagnosa` (`id`, `trxId`, `idDiagnosa`, `KetDiagnosa`, `created_by`, `created_at`) VALUES
-	(37, '20230919-1309-00093029', NULL, 'ISPA, Kanker Tenggorokan', 'Nanda', '2023-09-26 06:52:23'),
-	(38, '20230926-1358-123335', NULL, 'Remaja Tua, Masuk angin', 'Nanda', '2023-09-26 06:59:14'),
-	(39, '20230926-1419-061000', '0, 1', 'Mines, Kurang Air Putih', 'Nanda', '2023-09-26 07:20:18');
+-- Dumping data for table dbklinik.tbl_diagnosa: ~6 rows (approximately)
+REPLACE INTO `tbl_diagnosa` (`id`, `trxId`, `idDiagnosa`, `KetDiagnosa`, `terapi`, `created_by`, `created_at`) VALUES
+	(72, '20231004-1012-061000', '3, 2', 'Batuk Disertai Dengan Dahak, Sakit Kepala ', 'Menahan untuk tidak minum es', 'Nanda', '2023-10-09 04:04:53'),
+	(73, '20231008-0022-00092554', '1', 'BATUK BERDAHAK', '', 'Nanda', '2023-10-08 06:43:34'),
+	(74, '20231008-0022-00092554', '2', 'Sakit Kepala ', '', 'Nanda', '2023-10-08 06:46:05'),
+	(75, '20231008-0022-00092554', '3', 'Batuk Disertai Dengan Dahak', '', 'Nanda', '2023-10-08 06:49:03'),
+	(76, '20231008-0022-00092554', '1', 'BATUK BERDAHAK', '', 'Nanda', '2023-10-08 06:58:28'),
+	(77, '20231008-0022-00092554', '2', 'Sakit Kepala ', '', 'Nanda', '2023-10-08 06:59:14');
 
 -- Dumping structure for table dbklinik.tbl_pasien
 CREATE TABLE IF NOT EXISTS `tbl_pasien` (
@@ -49,36 +52,43 @@ CREATE TABLE IF NOT EXISTS `tbl_pasien` (
   `plant` enum('CITEUREUP','SENTUL') NOT NULL,
   `tglRegis` date NOT NULL,
   `posisi` varchar(50) NOT NULL,
-  `KetDiagnosa` varchar(255) DEFAULT NULL,
-  `idDiagnosa` varchar(5) DEFAULT NULL,
   `created_by` varchar(50) NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `status` enum('Proses','Selesai') NOT NULL DEFAULT 'Proses',
+  `status` enum('Proses','Selesai Pemeriksaan','Selesai Pengobatan') NOT NULL DEFAULT 'Proses',
   `keluhan` varchar(255) NOT NULL,
+  `diagnosa` enum('Y','N') NOT NULL DEFAULT 'N',
+  `resep` enum('Y','N') NOT NULL DEFAULT 'N',
+  `suratSakit` enum('Y','N') NOT NULL DEFAULT 'N',
+  `suratRujuk` enum('Y','N') NOT NULL DEFAULT 'N',
   PRIMARY KEY (`idPasien`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
 
 -- Dumping data for table dbklinik.tbl_pasien: ~2 rows (approximately)
-REPLACE INTO `tbl_pasien` (`idPasien`, `trxId`, `id_share`, `nama`, `umur`, `tensi_drh`, `Jk`, `plant`, `tglRegis`, `posisi`, `KetDiagnosa`, `idDiagnosa`, `created_by`, `created_at`, `status`, `keluhan`) VALUES
-	(29, '20230926-1358-123335', '123335', 'Bimo', 20, '90', 'PRIA', 'CITEUREUP', '2023-09-26', 'IT', 'Remaja Tua, Masuk angin', NULL, 'Nanda', '2023-09-26 06:59:14', 'Proses', 'Sakit Punggung, dan Badan Lemas'),
-	(30, '20230926-1419-061000', '061000', 'Muhammad Rizqi', 25, '90', 'PRIA', 'CITEUREUP', '2023-09-26', 'PRODUCTION', 'Mines, Kurang Air Putih', '0, 1', 'Nanda', '2023-09-26 07:20:18', 'Proses', 'Mata Kunang Kunang');
+REPLACE INTO `tbl_pasien` (`idPasien`, `trxId`, `id_share`, `nama`, `umur`, `tensi_drh`, `Jk`, `plant`, `tglRegis`, `posisi`, `created_by`, `created_at`, `status`, `keluhan`, `diagnosa`, `resep`, `suratSakit`, `suratRujuk`) VALUES
+	(35, '20231004-1012-061000', '061000', 'Muhammad Rizqi', 23, '90', 'PRIA', 'CITEUREUP', '2023-10-04', 'PRODUCTION', 'Nanda', '2023-10-08 06:49:00', 'Selesai Pengobatan', 'Sakit Punggung', 'Y', 'Y', 'N', 'N'),
+	(36, '20231008-0022-00092554', '00092554', 'SITI NURHAPIPAH', 49, '100', 'WANITA', 'CITEUREUP', '2023-10-08', 'HR', 'Nanda', '2023-10-09 01:12:12', 'Selesai Pengobatan', 'Radang Tenggorokan', 'Y', 'Y', 'Y', 'N');
 
 -- Dumping structure for table dbklinik.tbl_resep
 CREATE TABLE IF NOT EXISTS `tbl_resep` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `trxId` varchar(50) NOT NULL,
-  `IdPetugas` int(11) NOT NULL,
-  `NamaPtgs` varchar(50) NOT NULL,
-  `IdObt` int(11) NOT NULL,
-  `obatDesc` varchar(50) NOT NULL,
-  `quantity` int(11) NOT NULL,
-  `satuan` int(11) NOT NULL,
+  `IdObt` varchar(50) NOT NULL,
+  `KeteranganObt` varchar(50) NOT NULL,
+  `quantity` varchar(50) NOT NULL,
+  `satuan` varchar(50) NOT NULL,
   `created_by` varchar(50) NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Dumping data for table dbklinik.tbl_resep: ~0 rows (approximately)
+-- Dumping data for table dbklinik.tbl_resep: ~5 rows (approximately)
+REPLACE INTO `tbl_resep` (`id`, `trxId`, `IdObt`, `KeteranganObt`, `quantity`, `satuan`, `created_by`, `created_at`) VALUES
+	(3, '20231004-1012-061000', '19, 20', 'Bodreg, OBH', '2, 2', 'Strip, Botol', 'Nanda', '2023-10-06 01:10:51'),
+	(4, '20231008-0022-00092554', '19', 'Bodreg', '2', 'Strip', 'Nanda', '2023-10-08 06:43:34'),
+	(5, '20231008-0022-00092554', '20', 'OBH', '2', 'Botol', 'Nanda', '2023-10-08 06:46:05'),
+	(6, '20231008-0022-00092554', '20', 'OBH', '2', 'Botol', 'Nanda', '2023-10-08 06:49:03'),
+	(7, '20231008-0022-00092554', '20', 'OBH', '2', 'Botol', 'Nanda', '2023-10-08 06:58:28'),
+	(8, '20231008-0022-00092554', '19', 'Bodreg', '2', 'Strip', 'Nanda', '2023-10-08 06:59:14');
 
 -- Dumping structure for table dbklinik.tbl_user
 CREATE TABLE IF NOT EXISTS `tbl_user` (
@@ -99,7 +109,7 @@ CREATE TABLE IF NOT EXISTS `tbl_user` (
   KEY `plant_id` (`plant_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
 
--- Dumping data for table dbklinik.tbl_user: ~3 rows (approximately)
+-- Dumping data for table dbklinik.tbl_user: ~1 rows (approximately)
 REPLACE INTO `tbl_user` (`plant_id`, `roleId`, `nik`, `nama`, `username`, `password`, `department`, `line`, `posisi`, `is_active`, `created_at`, `updated_at`) VALUES
 	('CITEUREUP', 'SUPERUSER', '12344', 'wewe', 'wewe', 'wewe', 'IT', 'IT', 'IT', 1, '2023-09-01 06:52:23', '2023-09-01 06:52:23'),
 	('CITEUREUP', 'ADMIN', '123442', 'Bimo', 'bimo', 'bimo', 'IT', '', 'IT', 1, '2023-09-22 07:09:51', '2023-09-22 07:09:51'),
@@ -107,19 +117,19 @@ REPLACE INTO `tbl_user` (`plant_id`, `roleId`, `nik`, `nama`, `username`, `passw
 
 -- Dumping structure for table dbklinik.tbm_diagnosa
 CREATE TABLE IF NOT EXISTS `tbm_diagnosa` (
-  `IdDiagnosa` int(11) NOT NULL AUTO_INCREMENT,
+  `IdDiagnosa` varchar(50) NOT NULL,
   `KetDiagnosa` varchar(255) NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `created_by` varchar(50) NOT NULL,
   PRIMARY KEY (`IdDiagnosa`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Dumping data for table dbklinik.tbm_diagnosa: ~4 rows (approximately)
 REPLACE INTO `tbm_diagnosa` (`IdDiagnosa`, `KetDiagnosa`, `created_at`, `created_by`) VALUES
-	(1, 'BATUK BERDAHAK', '2023-09-26 01:27:56', 'wewe'),
-	(2, 'Sakit Kepala ', '2023-09-26 01:27:58', 'wewe'),
-	(3, 'Batuk Disertai Dengan Dahak', '2023-09-26 01:28:00', 'wewe'),
-	(4, 'ISPA', '2023-09-22 06:52:57', 'wewe');
+	('1', 'BATUK BERDAHAK', '2023-09-26 01:27:56', 'wewe'),
+	('2', 'Sakit Kepala ', '2023-09-26 01:27:58', 'wewe'),
+	('3', 'Batuk Disertai Dengan Dahak', '2023-09-26 01:28:00', 'wewe'),
+	('4', 'ISPA', '2023-09-22 06:52:57', 'wewe');
 
 -- Dumping structure for table dbklinik.tbm_karyawan
 CREATE TABLE IF NOT EXISTS `tbm_karyawan` (
@@ -137,7 +147,7 @@ CREATE TABLE IF NOT EXISTS `tbm_karyawan` (
   UNIQUE KEY `id_share` (`id_share`)
 ) ENGINE=InnoDB AUTO_INCREMENT=562 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Dumping data for table dbklinik.tbm_karyawan: ~558 rows (approximately)
+-- Dumping data for table dbklinik.tbm_karyawan: ~556 rows (approximately)
 REPLACE INTO `tbm_karyawan` (`id`, `id_share`, `namaKaryawan`, `jk`, `tgl_lahir`, `posisi`, `plant`, `created_at`, `created_by`, `umur`) VALUES
 	(1, '00084769', 'ENDANG SURYANA', 'Pria', '1964-12-15', 'ENGINEERING', 'CITEUREUP', '2023-09-13 06:53:18', '', '58'),
 	(2, '00085336', 'SUTRISNO SUTRISNO', 'Pria', '1963-09-24', 'ENGINEERING', 'CITEUREUP', '2023-09-13 06:53:18', '', '59'),

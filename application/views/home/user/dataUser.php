@@ -124,11 +124,15 @@
                                             <input type="text" name="nama" class="form-control" id="nama" autocomplete="off">
                                         </div>
                                         <div class="mb-3">
-                                            <label for="username" class="form-label control-label">Username</label>
-                                            <input type="text" name="username" class="form-control" id="username" autocomplete="off">
+                                            <label for="plant" class="form-label control-label">Plant</label>
+                                            <input type="text" name="plant" class="form-control" id="plant" autocomplete="off" value="<?= $login['plant_id']; ?>" readonly>
                                         </div>
                                     </div>
                                     <div class="col">
+                                        <div class="mb-3">
+                                            <label for="username" class="form-label control-label">Username</label>
+                                            <input type="text" name="username" class="form-control" id="username" autocomplete="off">
+                                        </div>
                                         <div class="mb-3">
                                             <label for="password" class="form-label">Password</label>
                                             <div class="input-group">
@@ -138,15 +142,11 @@
                                             </div>
                                         </div>
                                         <div class="mb-3">
-                                            <label for="plant" class="form-label control-label">Plant</label>
-                                            <input type="text" name="plant" class="form-control" id="plant" autocomplete="off">
-                                        </div>
-                                        <div class="mb-3">
                                             <label for="posisi" class="form-label control-label">Posisi</label>
                                             <input type="text" name="posisi" class="form-control" id="posisi" autocomplete="off">
                                         </div>
                                         <div class="mb-3">
-                                            <label for="department" class="form-label control-label">Posisi</label>
+                                            <label for="department" class="form-label control-label">Departemen</label>
                                             <input type="text" name="department" class="form-control" id="department" autocomplete="off">
                                         </div>
                                     </div>

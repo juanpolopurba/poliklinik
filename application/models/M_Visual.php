@@ -155,6 +155,15 @@ class M_Visual extends CI_Model
         return $query->result();
     }
 
+    function getResepByTrx($trxId)
+    {
+        $this->db->select("*");
+        $this->db->from("tbl_resep");
+        $this->db->where('trxId', $trxId);
+        $query = $this->db->get();
+        return $query->result();
+    }
+
     function getDataDiagnosa()
     {
         $this->db->select("*");
