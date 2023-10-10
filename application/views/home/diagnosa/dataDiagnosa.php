@@ -30,7 +30,7 @@
 
     <?php echo $this->session->flashdata('message') ?>
     <?php echo validation_errors(); ?>
-    <table class="table table-hover table table-bordered text-center boder border-dark" id="tbl_diagnosa" border="1">
+    <table class="table table-hover table table-bordered text-center border border-dark" id="tbl_diagnosa" border="1">
         <thead>
             <tr>
                 <th class="no-sort bg-primary text-white text-center align-middle border border-dark">No</th>

@@ -23,6 +23,16 @@ unset($_SESSION['trxId']);
     <link rel="stylesheet" href="<?= base_url('/assets/bootstrap-5.2.3/css/bootstrap.min.css') ?>">
     <!-- Bootstrap -->
 
+    <!-- css-table-12 template -->
+    <link rel="stylesheet" href="<?= base_url('/assets/css-table-12/css/owl.carousel.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('/assets/css-table-12/css/stlye.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('/assets/css-table-12/fonts/icomoon/stlye.css') ?>">
+    <script src="<?= base_url('/assets/css-table-12/js/main.js') ?>"></script>
+    <script src="<?= base_url('/assets/css-table-12/js/popper.min.js') ?>"></script>
+    <script src="<?= base_url('/assets/css-table-12/js/owl.carousel.min.js') ?>"></script>
+
+    <!-- css-table-12 template -->
+
     <!-- Start DataTables -->
     <link rel="stylesheet" href="<?= base_url('/assets/datatables/css/jquery.dataTables.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('/assets/datatables/css/buttons.dataTables.min.css') ?>">
@@ -93,7 +103,7 @@ unset($_SESSION['trxId']);
                         </ul>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link disabled">Data Laporan </a>
+                        <a class="nav-link" href="<?= base_url('home/dataLaporan'); ?>">Data Laporan </a>
                     </li>
                 </ul>
                 <div class="dropdown text-end">

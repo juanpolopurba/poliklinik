@@ -778,7 +778,34 @@ class Home extends CI_Controller
             $insertData = $this->M_Visual->TambahData('tbm_diagnosa', $data);
         }
     }
-
     // End Diagnosa
+
+    // START Laporan
+    function dataLaporan()
+    {
+        $data['login'] = $this->login;
+        $data['title'] = 'DATA LAPORAN';
+        $laporanPasien = $this->M_Visual->combinedDataLaporan();
+        $uniqueData = array();
+        foreach ($laporanPasien as $row) {
+            $uniqueData[$row->id_share] = $row;
+        }
+        $data['uniqueDataLaporan'] = array_values($uniqueData);
+        $this->load->view('template/header', $data);
+        $this->load->view('home/laporan/dataLaporan');
+    }
+
+    function laporanByTrx($trxId)
+    {
+        $data['login'] = $this->login;
+        $data['title'] = 'Rekam Medis Pasien';
+        $data['pasienByTrx'] = $this->M_Visual->getPasienTrx($trxId);
+        $data['diagnosaByTrx'] = $this->M_Visual->getDiagnosaByTrx($trxId);
+        $data['resepByTrx'] = $this->M_Visual->getResepByTrx($trxId);
+
+        $this->load->view('template/header', $data);
+        $this->load->view('home/laporan/laporanByTrx');
+    }
+    // END Laporan
 
 }

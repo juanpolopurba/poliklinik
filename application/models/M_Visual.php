@@ -10,21 +10,6 @@ class M_Visual extends CI_Model
         $this->db->delete($table);
     }
 
-    function getStatus($trxId)
-    {
-        $this->db->select('status');
-        $this->db->from('tbl_pasien');
-        $this->db->where('trxId', $trxId);
-
-        $query = $this->db->get();
-
-        if ($query->num_rows() > 0) {
-            return $query->row()->status;
-        } else {
-            return false;
-        }
-    }
-
     public function update_data($where, $table, $data)
     {
         $this->db->where($where);
@@ -53,6 +38,7 @@ class M_Visual extends CI_Model
         return $query->num_rows();
     }
 
+    // Models Untuk Query Data Pasien START
     function getPasienTrx($trxId)
     {
         $this->db->where('trxId', $trxId);
@@ -68,14 +54,21 @@ class M_Visual extends CI_Model
         return $query->result();
     }
 
-    public function getLineTbm()
+    function getStatus($trxId)
     {
-        $this->db->select("*");
-        $this->db->from("tbm_line");
-        $this->db->order_by("namaLine", "asc");
+        $this->db->select('status');
+        $this->db->from('tbl_pasien');
+        $this->db->where('trxId', $trxId);
+
         $query = $this->db->get();
-        return $query->result();
+
+        if ($query->num_rows() > 0) {
+            return $query->row()->status;
+        } else {
+            return false;
+        }
     }
+    // Models Untuk Query Data Pasien END
 
     function getDataByNik($id_share)
     {
@@ -84,55 +77,23 @@ class M_Visual extends CI_Model
         return $query->row();
     }
 
-
-    public function getKaryawanTbm()
-    {
-        $this->db->select("*");
-        $this->db->from("tbm_karyawan");
-        $this->db->order_by("namaKaryawan", "asc");
-        $query = $this->db->get();
-        return $query->result();
-    }
-
-    public function getVisualTblByStatus($trxId, $status)
-    {
-        $this->db->select('*');
-        $this->db->from('tbl_visual');
-        $this->db->where("trxId", $trxId);
-        $this->db->where("status", $status);
-        $query = $this->db->get();
-        return $query->result();
-    }
-
-    public function getObatTbm()
-    {
-        $this->db->select("*");
-        $this->db->from("tbm_obat");
-        $this->db->order_by("IdObt", "asc");
-        $query = $this->db->get();
-        return $query->result();
-    }
-
-    public function getDataMpp()
-    {
-        $query = $this->db->get('tbm_mpp');
-        return $query->result();
-    }
-
-    public function getDataCounterVisual()
-    {
-        $this->db->select("*");
-        $this->db->from("tbl_countervisual");
-        $this->db->order_by("created_at", "asc");
-        $query = $this->db->get();
-        return $query->result();
-    }
-
+    // Models Untuk Query Data User/Petugas START
     public function getDataUser()
     {
         $this->db->select("*");
         $this->db->from("tbl_user");
         $this->db->order_by("created_at", "desc");
+        $query = $this->db->get();
+        return $query->result();
+    }
+    // Models Untuk Query Data User/Petugas END
+
+    // Models Untuk Query Data Karyawan START
+    public function getKaryawanTbm()
+    {
+        $this->db->select("*");
+        $this->db->from("tbm_karyawan");
+        $this->db->order_by("namaKaryawan", "asc");
         $query = $this->db->get();
         return $query->result();
     }
@@ -145,16 +106,9 @@ class M_Visual extends CI_Model
         $query = $this->db->get();
         return $query->result();
     }
+    // Models Untuk Query Data Karyawan END
 
-    function getDiagnosaByTrx($trxId)
-    {
-        $this->db->select("*");
-        $this->db->from("tbl_diagnosa");
-        $this->db->where('trxId', $trxId);
-        $query = $this->db->get();
-        return $query->result();
-    }
-
+    // Models Untuk Query Data Resep START
     function getResepByTrx($trxId)
     {
         $this->db->select("*");
@@ -163,12 +117,24 @@ class M_Visual extends CI_Model
         $query = $this->db->get();
         return $query->result();
     }
+    // Models Untuk Query Data Resep END
 
+
+    // Models Untuk Query Data Diagnosa Start
     function getDataDiagnosa()
     {
         $this->db->select("*");
         $this->db->from("tbm_diagnosa");
         $this->db->order_by("KetDiagnosa", "asc");
+        $query = $this->db->get();
+        return $query->result();
+    }
+
+    function getDiagnosaByTrx($trxId)
+    {
+        $this->db->select("*");
+        $this->db->from("tbl_diagnosa");
+        $this->db->where('trxId', $trxId);
         $query = $this->db->get();
         return $query->result();
     }
@@ -185,6 +151,17 @@ class M_Visual extends CI_Model
         } else {
             return false;
         }
+    }
+    // Models Untuk Query Data Diagnosa End
+
+    // Models untuk query Obat Start
+    public function getObatTbm()
+    {
+        $this->db->select("*");
+        $this->db->from("tbm_obat");
+        $this->db->order_by("IdObt", "asc");
+        $query = $this->db->get();
+        return $query->result();
     }
 
     function getObatIdByNama($nama)
@@ -209,4 +186,19 @@ class M_Visual extends CI_Model
         $query = $this->db->get();
         return $query->row_array();
     }
+    // Models untuk query Obat End
+
+    // Model Untuk Query Data Laporan START
+    function combinedDataLaporan()
+    {
+        $this->db->select('tbl_pasien.trxId, tbl_pasien.id_share, tbl_pasien.nama, tbl_pasien.tensi_drh, tbl_pasien.Jk, tbl_pasien.umur, tbl_pasien.plant, tbl_pasien.tglRegis, tbl_pasien.posisi, tbl_pasien.created_by, tbl_pasien.created_at, tbl_pasien.posisi, tbl_pasien.keluhan, tbl_pasien.diagnosa, tbl_pasien.resep, tbl_pasien.suratSakit, tbl_pasien.suratRujuk, tbl_diagnosa.KetDiagnosa, tbl_diagnosa.terapi, tbl_resep.KeteranganObt, tbl_resep.quantity, tbl_resep.satuan', false);
+        $this->db->distinct();
+        $this->db->from('tbl_pasien');
+        $this->db->join('tbl_diagnosa', 'tbl_pasien.trxId = tbl_diagnosa.trxId');
+        $this->db->join('tbl_resep', 'tbl_pasien.trxId = tbl_diagnosa.trxId');
+        $query = $this->db->get();
+        return $query->result();
+    }
+
+    // Model Untuk Query Data Laporan END
 }
