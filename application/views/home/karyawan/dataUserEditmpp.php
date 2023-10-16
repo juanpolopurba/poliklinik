@@ -6,10 +6,13 @@
         <h5><?= date("Y-m-d H:i:s"); ?></h5>
     </div>
     <?php foreach ($getDataUserById as $user) : ?>
-        <form id="formUser" action="<?= base_url() . 'home/userEditmppAksi' ?>" method="post" enctype="multipart/form-data">
+        <form id="formUser" action="<?= base_url() . 'home/userEditmppAksi/' . $user->id_share ?>" method="post" enctype="multipart/form-data">
             <div class="container-md">
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-2">
+                        <img class="img-fluid" src="<?= base_url('foto-karyawan/') . $user->fotoKaryawan; ?>" alt="">
+                    </div>
+                    <div class="col-md-5">
                         <div class="mb-3">
                             <label for="id_share" class="form-label control-label">ID SHARE</label>
                             <input type="text" name="id_share" class="form-control" id="id_share" autocomplete="off" value="<?= $user->id_share; ?>">
@@ -23,8 +26,12 @@
                             <label for="tgl_lahir" class="form-label control-label">Tanggal Lahir</label>
                             <input type="text" name="tgl_lahir" class="form-control" id="tgl_lahir" autocomplete="off" value="<?= $user->tgl_lahir; ?>">
                         </div>
+                        <div class="mb-3">
+                            <label for="fotoKaryawan" class="form-label control-label">Ubah Foto</label>
+                            <input type="file" name="fotoKaryawan" class="form-control" id="fotoKaryawan" value="<?= $user->fotoKaryawan; ?>">
+                        </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-5">
                         <div class="mb-3">
                             <label for="posisi" class="form-label control-label">Departemen</label>
                             <input type="text" name="posisi" class="form-control" id="posisi" oninput="this.value = this.value.toUpperCase()" autocomplete="off" value="<?= $user->posisi; ?>">

@@ -85,7 +85,6 @@
                             <td>
                                 <!-- Percabangan : role id user = dokter/admin START-->
                                 <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') { ?>
-
                                     <!-- Button Triger Modal Data Pasien Start -->
                                     <a href="<?= base_url('home/dataBerobat/' . $pasien->trxId); ?>" class="btn btn-sm btn-primary fw-bold mb-1"><i class="fa fa-user"></i> Data Pasien</a>
 
@@ -189,7 +188,7 @@
                                                 </div>
                                                 <div class="mb-2">
                                                     <label for=" dokterKlinik" class="form-label control-label">Dokter Poliklinik</label>
-                                                    <input type="text" name="dokterKlinik" class="form-control" readonly id="dokterKlinik" value="<?= $pasien->created_by ?>" readonly>
+                                                    <input type="text" name="dokterKlinik" class="form-control" readonly id="dokterKlinik" value="<?= $pasien->dokNama ?>" readonly>
                                                 </div>
                                             </div>
                                         </div>

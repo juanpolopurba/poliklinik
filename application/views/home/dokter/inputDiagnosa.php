@@ -1,13 +1,13 @@
 <?php echo $this->session->flashdata('message') ?>
 <?php echo validation_errors(); ?>
-<div class="container py-5 mx-auto">
+<div class="container mx-auto">
     <?php foreach ($queryPasienTrx as $pasien) : ?>
         <form id="formUser" action="<?= base_url() . '/home/updateDiagnosa/' . $pasien->trxId ?>" method="POST" enctype="multipart/form-data">
             <!-- Start Left Form -->
             <div class="col-md mx-5">
                 <div class="row">
                     <div class="col pb-1">
-                        <span class="h2">Input Data Diagnosa</span>
+                        <span class="h2">Data Diagnosa</span>
                     </div>
                     <div class="col text-end pt-3">
                         <span class="h4"><?= date("d-m-Y / h:i:s") ?></span>
@@ -42,29 +42,37 @@
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="mb-3">
+                        <div class="mb-2">
                             <label for="" class="form-label control-label d-block">Keterangan Surat</label>
                             <div class="form-check form-check-inline me-5">
-                                <input type="checkbox" name="suratSakit" id="cbSuratSakit" class="form-check-input me-1" value="Y">
+                                <input type="checkbox" name="suratSakit" id="cbSuratSakit" class="form-check-input me-1" value="Y" <?= $pasien->suratSakit == 'Y' ? 'checked' : '' ?>>
                                 <label for="cbSuratSakit" class="form-check-label">Surat Sakit</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input type="checkbox" name="suratRujuk" id="cbSuratRujuk" class="form-check-input me-1" value="Y">
+                                <input type="checkbox" name="suratRujuk" id="cbSuratRujuk" class="form-check-input me-1" value="Y" <?= $pasien->suratRujuk == 'Y' ? 'checked' : '' ?>>
                                 <label for="cbSuratRujuk" class="form-check-label">Surat Rujuk</label>
                             </div>
                         </div>
-                        <div class="mb-3">
+                        <div class="mb-2">
                             <label for="keluhan" class="form-label control-label">Keluhan</label>
                             <textarea name="keluhan" class="form-control" id="keluhan" rows="3"><?= $pasien->keluhan; ?></textarea>
                         </div>
-                        <div class="mb-3">
-                            <div id="multiple-diagnosa" class="border px-2 py-2">
+                        <div class="mb-2">
+                            <div id="multiple-diagnosa" class="border px-2 py-2" style="border-radius: 10px;">
                                 <div class="row mb-1">
                                     <div class="col">
                                         <label for="KetDiagnosa" class="form-label control-label">Input Diagnosa</label>
                                     </div>
                                     <div class="col text-end">
                                         <button type="button" class="btn btn-primary btn-sm d-inline" id="tambah-diagnosa" onclick="addInputDiagnosa()"><i class='fas fa-plus'></i></button>
+                                    </div>
+                                </div>
+                                <div class="mt-3 mb-3 row align-items-center">
+                                    <div class="col">
+                                        <input type="text" class="form-control" name="KetDiagnosa[]" id="KetDiagnosa1" list="dataDiagnosa" autocomplete="off" placeholder="Masukkan Diagnosa" oninput="selectDiagnosa(this)">
+                                    </div>
+                                    <div class="col-auto">
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="removeInput(this)"><i class="fas fa-times"></i></button>
                                     </div>
                                 </div>
                                 <datalist id="dataDiagnosa">
@@ -75,18 +83,35 @@
                                 </datalist>
                             </div>
                         </div>
-                        <div class="mb-3">
-                            <label for="terapi" class="form-label control-label">Terapi</label>
-                            <textarea name="terapi" class="form-control" id="terapi" rows="3" placeholder="Masukkan Terapi yang harus dijalani"></textarea>
+                        <div class="mb-2">
+                            <label for="terapi" class="form-label control-label">Anjuran</label>
+                            <textarea name="terapi" class="form-control" id="terapi" rows="3"></textarea>
                         </div>
                         <div class="mb-3">
-                            <div id="multiple-obat" class="border px-2 py-2">
+                            <div id="multiple-obat" class="border px-2 py-2" style="border-radius: 10px;">
                                 <div class="row mb-1">
                                     <div class="col">
                                         <label for="KetObat" class="form-label control-label">Input Obat</label>
                                     </div>
                                     <div class="col text-end">
                                         <button type="button" class="btn btn-primary btn-sm d-inline" id="tambah-obat" onclick="addInputObat()"><i class='fas fa-plus'></i></button>
+                                    </div>
+                                </div>
+                                <div class="row row-cols-4 mb-2">
+                                    <div class="col-5">
+                                        <label for="Obat" class="form-label control-label">Nama Obat</label>
+                                        <input type="text" class="form-control" name="Obat[]" id="Obat1" list="dataObat" autocomplete="off" placeholder="Nama Obat">
+                                    </div>
+                                    <div class="col-3">
+                                        <label for="quantity" class="form-label control-label">Jumlah Obat</label>
+                                        <input type="text" name="quantity[]" id="quantity" class="form-control" placeholder="Jumlah">
+                                    </div>
+                                    <div class="col-3">
+                                        <label for="satuan" class="form-label control-label">Anjuran</label>
+                                        <input type="text" name="satuan[]" id="satuan" class="form-control" placeholder="Aturan">
+                                    </div>
+                                    <div class="col-1 d-flex align-items-end mt-auto pb-1">
+                                        <button type="button" class="btn btn-sm btn-danger" id="buttonX" onclick="removeInput(this)"><i class="fas fa-times"></i></button>
                                     </div>
                                 </div>
                                 <datalist id="dataObat">
@@ -120,17 +145,33 @@
 
 <!-- Auto Tambah Box Input Start -->
 <script>
-    var inputCount = 0;
+    var inputCount = 1;
 
     function addInputDiagnosa() {
         inputCount++;
-        var newInput = '<div class="mt-3 mb-3 row align-items-center"><div class="col"><input type="text" class="form-control" name="KetDiagnosa[]" id="KetDiagnosa' + inputCount + '" list="dataDiagnosa" autocomplete="off" placeholder="Masukkan Diagnosa ' + inputCount + '" oninput="selectDiagnosa(this)"></div><div class="col-auto"><button type="button" class="btn btn-danger btn-sm" onclick="removeInput(this)"><i class="fas fa-times"></i></button></div></div>';
+        var newInput = '<div class="mt-3 mb-3 row align-items-center"><div class="col"><input type="text" class="form-control" name="KetDiagnosa[]" id="KetDiagnosa' + inputCount + '" list="dataDiagnosa" autocomplete="off" placeholder="Masukkan Diagnosa" oninput="selectDiagnosa(this)"></div><div class="col-auto"><button type="button" class="btn btn-danger btn-sm" onclick="removeInput(this)"><i class="fas fa-times"></i></button></div></div>';
         document.getElementById('multiple-diagnosa').insertAdjacentHTML('beforeend', newInput);
     }
 
     function addInputObat() {
         inputCount++;
-        var newInput = '<div class="row d-flex"><div class="col"><label for="Obat" class="form-label control-label">Nama Obat</label><input type="text" class="form-control" name="Obat[]" id="Obat' + inputCount + '" list="dataObat" autocomplete="off" placeholder="Nama Obat"></div><div class="col"><label for="satuan" class="form-label control-label">Satuan</label><input type="text" name="satuan[]" id="satuan" class="form-control" placeholder="Satuan" ></div><div class="col"><label for="quantity" class="form-label control-label">Jumlah Obat</label><input type="text" name="quantity[]" id="quantity" class="form-control" placeholder="Jumlah Obat" ></div><div class="col-auto px-auto py-3"><button type="button" class="btn btn-sm btn-danger" onclick="removeInput(this)"><i class="fas fa-times"></i></button></div></div>';
+        var newInput = `<div class="row row-cols-4 mb-2">
+                                    <div class="col-5">
+                                        <label for="Obat" class="form-label control-label">Nama Obat</label>
+                                        <input type="text" class="form-control" name="Obat[]" id="Obat` + inputCount + `" list="dataObat" autocomplete="off" placeholder="Nama Obat">
+                                    </div>
+                                    <div class="col-3">
+                                        <label for="quantity" class="form-label control-label">Jumlah Obat</label>
+                                        <input type="text" name="quantity[]" id="quantity" class="form-control" placeholder="Jumlah">
+                                    </div>
+                                    <div class="col-3">
+                                        <label for="satuan" class="form-label control-label">Anjuran</label>
+                                        <input type="text" name="satuan[]" id="satuan" class="form-control" placeholder="Aturan">
+                                    </div>
+                                    <div class="col-1 d-flex align-items-end mt-auto pb-1">
+                                        <button type="button" class="btn btn-sm btn-danger" id="buttonX" onclick="removeInput(this)"><i class="fas fa-times"></i></button>
+                                    </div>
+                                </div>`;
         document.getElementById('multiple-obat').insertAdjacentHTML('beforeend', newInput);
     }
 

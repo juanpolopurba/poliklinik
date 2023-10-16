@@ -53,5 +53,4 @@ select[id='hour'] {
     transition:0s;
     border-color: var(--tags-focus-border-color);
   }
-  
 /* Tagify  */

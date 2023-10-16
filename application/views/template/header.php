@@ -71,11 +71,11 @@ unset($_SESSION['trxId']);
 
 <body>
     <!-- Navbar Start -->
-    <nav class="navbar navbar-expand-lg bg-light">
+    <nav class="navbar navbar-expand-lg position-relative" style="background-color: #2A9D8F;">
         <div class="container-fluid">
             <img src="<?= base_url('assets/img/Logo-Navbar.png'); ?>" alt="Logo" width="40" height="40" class="d-inline-block navbar-logo">
             <a class="navbar-brand ms-2" href="<?= base_url('home'); ?>">
-                Poliklinik
+                E-KLINIK
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTogglerDemo02" aria-controls="navbarTogglerDemo02" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -109,7 +109,7 @@ unset($_SESSION['trxId']);
                 <div class="dropdown text-end">
                     <a href="#" class="d-block link-dark text-decoration-none dropdown" id="dropdownlogin" data-bs-toggle="dropdown" aria-expanded="false">
                         Selamat Datang,
-                        <span class="text-primary fw-bold">
+                        <span class="fw-bold" style="color: #264653;">
                             <?= $login['nama']; ?></span>
                         <img src="<?= base_url('assets/img/user.png') ?>" alt="mdo" width="32" height="32" class="rounded-circle">
                     </a>

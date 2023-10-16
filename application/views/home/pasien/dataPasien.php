@@ -36,69 +36,66 @@
         <tbody>
             <?php
             $i = 1;
-            foreach ($queryPasienTbl as $pasien) :
-                if ($pasien->status == 'Selesai Pengobatan' || $pasien->status == 'Selesai Pemeriksaan') :
-            ?>
-                    <input type="hidden" name="idPasien" value="<?= $pasien->idPasien; ?>">
-                    <input type="hidden" name="trxId" value="<?= $pasien->trxId; ?>">
-                    <tr>
-                        <td>
-                            <?php echo $i++ ?>
-                        </td>
+            foreach ($queryPasienTbl as $pasien) : ?>
+                <input type="hidden" name="idPasien" value="<?= $pasien->idPasien; ?>">
+                <input type="hidden" name="trxId" value="<?= $pasien->trxId; ?>">
+                <tr>
+                    <td>
+                        <?php echo $i++ ?>
+                    </td>
 
-                        <td>
-                            <?php echo $pasien->id_share ?>
-                        </td>
-                        <td>
-                            <?php echo $pasien->nama ?>
-                        </td>
-                        <td>
-                            <?php echo $pasien->posisi ?>
-                        </td>
-                        <td>
-                            <?php echo $pasien->tglRegis ?>
-                        </td>
-                        <td>
-                            <!-- Percabangan status keterangan pasien START -->
-                            <?php if ($pasien->diagnosa == 'Y') : ?>
-                                <button class="btn btn-sm btn-info fw-bold mb-1">Diagnosa & Resep <i class="fas fa-check"></i> </button>
-                            <?php else : ?>
-                                <button class="btn btn-sm btn-danger fw-bold mb-1">Diagnosa & Resep <i class="fas fa-times"></i> </button>
-                            <?php endif; ?>
-                            <!-- Percabangan status keterangan pasien END -->
+                    <td>
+                        <?php echo $pasien->id_share ?>
+                    </td>
+                    <td>
+                        <?php echo $pasien->nama ?>
+                    </td>
+                    <td>
+                        <?php echo $pasien->posisi ?>
+                    </td>
+                    <td>
+                        <?php echo $pasien->tglRegis ?>
+                    </td>
+                    <td>
+                        <!-- Percabangan status keterangan pasien START -->
+                        <?php if ($pasien->diagnosa == 'Y') : ?>
+                            <button class="btn btn-sm btn-info fw-bold mb-1">Diagnosa & Resep <i class="fas fa-check"></i> </button>
+                        <?php else : ?>
+                            <button class="btn btn-sm btn-danger fw-bold mb-1">Diagnosa & Resep <i class="fas fa-times"></i> </button>
+                        <?php endif; ?>
+                        <!-- Percabangan status keterangan pasien END -->
 
-                            <!-- Percabangan status keterangan pasien START -->
-                            <?php if ($pasien->suratSakit == 'Y') : ?>
-                                <button class="btn btn-sm btn-info fw-bold mb-1">Surat Sakit <i class="fas fa-check"></i> </button>
-                            <?php else : ?>
-                                <button class="btn btn-sm btn-danger fw-bold mb-1">Surat Sakit <i class="fas fa-times"></i> </button>
-                            <?php endif; ?>
-                            <!-- Percabangan status keterangan pasien END -->
+                        <!-- Percabangan status keterangan pasien START -->
+                        <?php if ($pasien->suratSakit == 'Y') : ?>
+                            <button class="btn btn-sm btn-info fw-bold mb-1">Surat Sakit <i class="fas fa-check"></i> </button>
+                        <?php else : ?>
+                            <button class="btn btn-sm btn-danger fw-bold mb-1">Surat Sakit <i class="fas fa-times"></i> </button>
+                        <?php endif; ?>
+                        <!-- Percabangan status keterangan pasien END -->
 
-                            <!-- Percabangan status keterangan pasien START -->
-                            <?php if ($pasien->suratRujuk == 'Y') : ?>
-                                <button class="btn btn-sm btn-info fw-bold mb-1">Surat Rujuk <i class="fas fa-check"></i> </button>
-                            <?php else : ?>
-                                <button class="btn btn-sm btn-danger fw-bold mb-1">Surat Rujuk <i class="fas fa-times"></i> </button>
-                            <?php endif; ?>
-                            <!-- Percabangan status keterangan pasien END -->
-                        </td>
-                        <td>
-                            <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') { ?>
-                                <a href="<?= base_url('home/dataBerobat/' . $pasien->trxId); ?>" class="btn btn-sm btn-primary fw-bold mb-1"><i class="fa fa-user"></i> Data Pasien</a>
-                                <?php if ($pasien->diagnosa !== 'Y') : ?>
-                                    <a href="<?= base_url('home/editDataPasien/') ?><?= $pasien->idPasien; ?>" class="btn btn-sm btn-secondary fw-bold mb-1"><i class="fa fa-edit"></i> Ubah Data</a>
-                                    <a class="btn btn-sm btn-danger fw-bold mb-1" onclick="deleteResult('<?= base_url('home/pasienDelete/') ?><?= $pasien->idPasien ?>');"><i class="fa fa-trash"></i> Hapus</a>
-                                <?php endif; //endif button edit dan hapus pasien 
-                                ?>
-                            <?php } elseif ($login['roleId'] == 'DOKTER') { ?>
-                                <a href="<?= base_url('home/dataBerobat/' . $pasien->trxId); ?>" class="btn btn-sm btn-primary fw-bold mb-1"><i class="fa fa-user"></i> Data Pasien</a>
-                            <?php } else { ?>
-                                <button type="button" class="btn btn-sm btn-danger fw-bold">TIDAK ADA HAK AKSES !</button>
-                            <?php } ?>
-                        </td>
-                    </tr>
-                <?php endif; ?>
+                        <!-- Percabangan status keterangan pasien START -->
+                        <?php if ($pasien->suratRujuk == 'Y') : ?>
+                            <button class="btn btn-sm btn-info fw-bold mb-1">Surat Rujuk <i class="fas fa-check"></i> </button>
+                        <?php else : ?>
+                            <button class="btn btn-sm btn-danger fw-bold mb-1">Surat Rujuk <i class="fas fa-times"></i> </button>
+                        <?php endif; ?>
+                        <!-- Percabangan status keterangan pasien END -->
+                    </td>
+                    <td>
+                        <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') { ?>
+                            <a href="<?= base_url('home/dataBerobat/' . $pasien->trxId); ?>" class="btn btn-sm btn-primary fw-bold mb-1"><i class="fa fa-user"></i> Data Pasien</a>
+                            <?php if ($pasien->diagnosa !== 'Y') : ?>
+                                <a href="<?= base_url('home/editDataPasien/') ?><?= $pasien->idPasien; ?>" class="btn btn-sm btn-secondary fw-bold mb-1"><i class="fa fa-edit"></i> Ubah Data</a>
+                                <a class="btn btn-sm btn-danger fw-bold mb-1" onclick="deleteResult('<?= base_url('home/pasienDelete/') ?><?= $pasien->idPasien ?>');"><i class="fa fa-trash"></i> Hapus</a>
+                            <?php endif; //endif button edit dan hapus pasien 
+                            ?>
+                        <?php } elseif ($login['roleId'] == 'DOKTER') { ?>
+                            <a href="<?= base_url('home/dataBerobat/' . $pasien->trxId); ?>" class="btn btn-sm btn-primary fw-bold mb-1"><i class="fa fa-user"></i> Data Pasien</a>
+                        <?php } else { ?>
+                            <button type="button" class="btn btn-sm btn-danger fw-bold">TIDAK ADA HAK AKSES !</button>
+                        <?php } ?>
+                    </td>
+                </tr>
                 <!-- Static Backdrop Modal Data Pasien Start -->
                 <div class="modal fade" id="staticBackdrop<?= $pasien->trxId; ?>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
                     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">

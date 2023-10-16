@@ -106,6 +106,19 @@ class M_Visual extends CI_Model
         $query = $this->db->get();
         return $query->result();
     }
+
+    public function getFotoKaryawan($id_share)
+    {
+        $this->db->select("fotoKaryawan");
+        $this->db->from("tbm_karyawan");
+        $this->db->where('id_share', $id_share);
+        $query = $this->db->get();
+        if ($query->num_rows() > 0) {
+            return $query->row()->fotoKaryawan;
+        } else {
+            return false;
+        }
+    }
     // Models Untuk Query Data Karyawan END
 
     // Models Untuk Query Data Resep START
@@ -178,6 +191,37 @@ class M_Visual extends CI_Model
         }
     }
 
+    function getStokObat($id)
+    {
+        $this->db->select('Stok');
+        $this->db->from('tbm_obat');
+        $this->db->where('IdObt', $id);
+        $query = $this->db->get();
+        if ($query->num_rows() > 0) {
+            $row = $query->row();
+            return $row->Stok;
+        } else {
+            return false;
+        }
+    }
+
+    public function updateStokObat($obatId, $quantity)
+    {
+        $currentStock = $this->getStokObat($obatId);
+
+        if ($currentStock !== false) {
+            $updatedStock = intval($currentStock) - intval($quantity);
+
+            // Update stok obat di dalam tabel obat
+            $this->db->where('IdObt', $obatId);
+            $this->db->update('tbm_obat', array('Stok' => $updatedStock));
+
+            return true;
+        }
+
+        return false;
+    }
+
     function getObatNama($nama)
     {
         $this->db->select("*");
@@ -198,6 +242,28 @@ class M_Visual extends CI_Model
         $this->db->join('tbl_resep', 'tbl_pasien.trxId = tbl_diagnosa.trxId');
         $query = $this->db->get();
         return $query->result();
+    }
+
+    function combinedDataById($id)
+    {
+        $this->db->select('*');
+        $this->db->from('tbl_pasien');
+        $this->db->where('tbl_pasien.id_share', $id);
+        $this->db->join('tbl_diagnosa', 'tbl_diagnosa.trxId = tbl_pasien.trxId');
+        $this->db->join('tbl_resep', 'tbl_resep.trxId = tbl_pasien.trxId');
+
+        $query = $this->db->get();
+        return $query->result();
+    }
+
+    function getIdByTrx($trxId): string
+    {
+        $this->db->select('id_share');
+        $this->db->from('tbl_pasien');
+        $this->db->where('trxId', $trxId);
+
+        $query = $this->db->get();
+        return $query->row()->id_share;
     }
 
     // Model Untuk Query Data Laporan END

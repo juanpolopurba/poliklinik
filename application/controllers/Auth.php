@@ -60,7 +60,8 @@ class Auth extends CI_Controller
                     $data = [
                         'username' => $login['username'],
                         'roleId' => $login['roleId'],
-                        'nama' => $login['namaPetugas']
+                        'nama' => $login['namaPetugas'],
+                        'plant_id' => $login['plant_id']
                     ];
                     $this->session->set_userdata($data);
                     if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') {
