@@ -134,30 +134,6 @@
 
 </div>
 
-
-<script>
-    function previewImage(input) {
-        var input = document.getElementById('foto');
-        var imagePreview = document.getElementById('imagePreview');
-
-        if (input.files && input.files[0]) {
-            var reader = new FileReader();
-
-            reader.onload = function(e) {
-                $('#fotoKaryawan').attr('src', e.target.result);
-            };
-
-            reader.readAsDataURL(input.files[0]);
-        } else {
-            imagePreview.src = "#"; // Reset the image source if no file is selected
-        }
-    }
-
-    $('#imagePreview').change(function() {
-        previewImage(this);
-    });
-</script>
-
 <!-- script pemanggilan flatpickr untuk kolom tgl_lahir start -->
 <script>
     flatpickr("#tgl_lahir", {

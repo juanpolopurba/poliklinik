@@ -570,6 +570,21 @@ class Home extends CI_Controller
         $this->load->view('home/karyawan/dataUsermpp');
     }
 
+    private function hitungUmur($tanggal_lahir): string
+    {
+        // Ubah tanggal lahir ke dalam format objek DateTime
+        $tanggal_lahir = new DateTime($tanggal_lahir);
+
+        // Dapatkan tanggal sekarang
+        $tanggal_sekarang = new DateTime();
+
+        // Hitung selisih tahun
+        $selisih_tahun = $tanggal_lahir->diff($tanggal_sekarang)->y;
+
+        return $selisih_tahun;
+    }
+
+
     function tambahDataKaryawan()
     {
         $data['login'] = $this->login;
@@ -581,12 +596,14 @@ class Home extends CI_Controller
         $this->inputRequired('tgl_lahir', 'Tanggal Lahir');
         $this->inputRequired('posisi', 'Posisi');
         $this->inputRequired('plant', 'Plant');
-
+        $tgl = htmlspecialchars($this->input->post('tgl_lahir'), true);
+        $umur = $this->hitungUmur($tgl);
         $idShare = htmlspecialchars($this->input->post('id_share'));
         // configurasi input foto karyawan
         $config['upload_path'] =  './foto-karyawan/'; // Lokasi penyimpanan file
         $config['allowed_types'] = 'jpg|jpeg|png'; // Ekstensi yang diperbolehkan
         $config['max_size'] = 2048; // Maksimal ukuran file (dalam KB)
+
         $config['file_name'] = 'foto-karyawan-' . $idShare; // Nama file yang diupload diganti menjadi foto-karyawan-(id_share)
         $this->upload->initialize($config);
 
@@ -607,6 +624,7 @@ class Home extends CI_Controller
                     'tgl_lahir' => htmlspecialchars($this->input->post('tgl_lahir', true)),
                     'created_at' => date('Y-m-d H:i:s'),
                     'created_by' => htmlspecialchars($this->input->post('created_by', true)),
+                    'umur' => $umur,
                     'fotoKaryawan' => 'foto-karyawan-default.png', // Jika gagal unggah, gunakan gambar default
                 ];
                 $this->M_Visual->TambahData($table, $data);
@@ -621,6 +639,7 @@ class Home extends CI_Controller
                 $config['image_library'] = 'gd2';
                 $config['source_image'] = './foto-karyawan/' . $upload_data['file_name'];
                 $this->load->library('image_lib', $config);
+                $ext = pathinfo($_FILES['fotoKaryawan']['name'], PATHINFO_EXTENSION);
                 $data = [
                     'plant' => htmlspecialchars($this->input->post('plant', true)),
                     'id_share' => htmlspecialchars($this->input->post('id_share', true)),
@@ -628,9 +647,10 @@ class Home extends CI_Controller
                     'posisi' => htmlspecialchars($this->input->post('posisi', true)),
                     'jk' => htmlspecialchars($this->input->post('Jk', true)),
                     'tgl_lahir' => htmlspecialchars($this->input->post('tgl_lahir', true)),
+                    'umur' => $umur,
                     'created_at' => date('Y-m-d H:i:s'),
                     'created_by' => htmlspecialchars($this->input->post('created_by', true)),
-                    'fotoKaryawan' => htmlspecialchars($config['file_name']),
+                    'fotoKaryawan' => htmlspecialchars($config['file_name'] . '.' . $ext),
                 ];
                 $this->db->insert('tbm_karyawan', $data);
                 $this->session->set_flashdata('message', "<script>Swal.fire(
@@ -654,77 +674,98 @@ class Home extends CI_Controller
 
     function userEditmppAksi($id_share)
     {
+        $this->load->library('upload');
         $this->inputRequired('namaKaryawan', 'Nama Karyawan');
         $this->inputRequired('Jk', 'Jenis Kelamin');
         $this->inputRequired('tgl_lahir', 'Tanggal Lahir');
         $this->inputRequired('posisi', 'Posisi');
         $this->inputRequired('plant', 'Plant');
+        $hariIni = date("Y-m-d");
+        $oldFoto = $this->M_Visual->getFotoKaryawan($id_share);
 
-        // Menggunakan library upload CodeIgniter
-        $config['upload_path'] = './foto-karyawan/';
-        $config['allowed_types'] = 'jpg|jpeg|png';
-        $config['max_size'] = 2048;
-        $config['file_name'] = 'foto-karyawan-' . $id_share;
-        $this->upload->initialize($config);
-
-        $old_photo = $this->M_Visual->getFotoKaryawan($id_share);
-        $is_default_photo = false;
-
-        if ($old_photo) {
-            // Menghapus foto lama jika bukan foto default
-            if ($old_photo !== 'foto-karyawan-default.png') {
-                $old_photo_path = './foto-karyawan/' . $old_photo->fotoKaryawan;
-                if (file_exists($old_photo_path)) {
-                    unlink($old_photo_path);
+        if ($this->form_validation->run() == false) {
+            header('Location: ' . base_url() . 'home/dataUserEditmpp/' . $id_share);
+        } else {
+            if ($_FILES['fotoKaryawan']['name']) {
+                $ext = pathinfo($_FILES['fotoKaryawan']['name'], PATHINFO_EXTENSION);
+                if ($oldFoto !== 'foto-karyawan-default.png') {
+                    $config['upload_path'] = './foto-karyawan/';
+                    $config['overwrite'] = true;
+                    $config['allowed_types'] = 'jpg|jpeg|png';
+                    $config['max_size'] = 2048;
+                    $config['file_name'] = 'foto_' . $id_share . '_' . $hariIni . '.' . $ext;
+                } else {
+                    $config['upload_path'] = './foto-karyawan/';
+                    $config['overwrite'] = false;
+                    $config['allowed_types'] = 'jpg|jpeg|png';
+                    $config['max_size'] = 2048;
+                    $config['file_name'] = 'foto_' . $id_share . '_' . $hariIni . '.' . $ext;
                 }
-            } else {
-                $is_default_photo = true;
+
+                $this->upload->initialize($config);
+                $this->load->library('image_lib');
+
+                if ($this->upload->do_upload('fotoKaryawan')) {
+
+                    $resize_config['image_library'] = 'gd2';
+                    $resize_config['source_image'] = './foto-karyawan/' . $config['file_name'];
+                    $resize_config['create_thumb'] = false;
+                    $resize_config['maintain_ratio'] = true;
+                    $resize_config['width'] = 800; // Sesuaikan lebar yang Anda inginkan
+                    $resize_config['height'] = 800; // Sesuaikan tinggi yang Anda inginkan
+
+                    $this->image_lib->initialize($resize_config);
+
+                    if (!$this->image_lib->resize()) {
+                        // Handle kesalahan jika gagal meresize
+                        $this->session->set_flashdata('message', "<script>Swal.fire(
+                            'Gagal',
+                            'Gagal meresize gambar',
+                            'error'
+                            )</script>");
+                        header('Location: ' . base_url() . 'home/dataUsermpp');
+                        return;
+                    }
+
+                    $data['plant'] = htmlspecialchars($this->input->post('plant', true));
+                    $data['namaKaryawan'] = htmlspecialchars($this->input->post('namaKaryawan', true));
+                    $data['posisi'] = htmlspecialchars($this->input->post('posisi', true));
+                    $data['jk'] = htmlspecialchars($this->input->post('Jk', true));
+                    $data['tgl_lahir'] = htmlspecialchars($this->input->post('tgl_lahir', true));
+                    $data['created_at'] = date('Y-m-d H:i:s');
+                    $data['created_by'] = htmlspecialchars($this->input->post('created_by', true));
+                    $data['fotoKaryawan'] = $config['file_name'];
+
+                    $where = ['id_share' => $this->input->post('id_share')];
+                    $this->M_Visual->update_data($where, 'tbm_karyawan', $data);
+                    $this->session->set_flashdata('message', "<script>Swal.fire(
+                        'Berhasil',
+                        'Data Berhasil Di Tambahkan',
+                        'success'
+                        )</script>");
+                    header('Location: ' . base_url() . 'home/dataUsermpp');
+                } else {
+                    $this->session->set_flashdata('message', "<script>Swal.fire(
+                        'Gagal',
+                        'Data Gagal Di Tambahkan',
+                        'error'
+                        )</script>");
+                    header('Location: ' . base_url() . 'home/dataUsermpp');
+                }
             }
         }
-
-        if ($this->upload->do_upload('fotoKaryawan')) {
-            $upload_data = $this->upload->data();
-            $config['image_library'] = 'gd2';
-            $config['source_image'] = './foto-karyawan/' . $upload_data['file_name'];
-            $this->load->library('image_lib', $config);
-            $data['fotoKaryawan'] = $config['file_name'];
-        } else {
-            $error = $this->upload->display_errors();
-            $this->session->set_flashdata('message', "<script>Swal.fire(
-            'Gagal',
-            'Data Gagal Di Tambahkan Karena {$error}',
-            'error'
-            )</script>");
-            header('Location: ' . base_url() . 'home/dataUsermpp');
-        }
-
-        // Melanjutkan pembaruan data pengguna lainnya
-        $data['plant'] = htmlspecialchars($this->input->post('plant', true));
-        $data['namaKaryawan'] = htmlspecialchars($this->input->post('namaKaryawan', true));
-        $data['posisi'] = htmlspecialchars($this->input->post('posisi', true));
-        $data['jk'] = htmlspecialchars($this->input->post('Jk', true));
-        $data['tgl_lahir'] = htmlspecialchars($this->input->post('tgl_lahir', true));
-        $data['created_at'] = date('Y-m-d H:i:s');
-        $data['created_by'] = htmlspecialchars($this->input->post('created_by', true));
-
-        $where = ['id_share' => $this->input->post('id_share')];
-        $this->M_Visual->update_data($where, 'tbm_karyawan', $data);
-        $this->session->set_flashdata('message', "<script>Swal.fire(
-        'Berhasil',
-        'Data Berhasil Di Tambahkan',
-        'success'
-        )</script>");
-        header('Location: ' . base_url() . 'home/dataUsermpp');
     }
-
 
     public function deleteDataUsermpp($id_share)
     {
         $where = array('id_share' => $id_share);
         $this->M_Visual->delete_data($where, 'tbm_karyawan');
-        $this->session->set_flashdata('message', '<div class="alert alert-success alert-dismissible fade show" role="alert">
-		<strong>Data Berhasil Dihapus!</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>');
-        redirect('home/dataUsermpp');
+        $this->session->set_flashdata('message', "<script>Swal.fire(
+            'Berhasil',
+            'Data Berhasil Di Hapus',
+            'success'
+            )</script>");
+        header('Location: ' . base_url() . 'home/dataUsermpp');
     }
     // EnD Data Karyawan 
 

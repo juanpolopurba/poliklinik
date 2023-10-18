@@ -1,6 +1,6 @@
 <?php echo $this->session->flashdata('message') ?>
 <?php echo validation_errors(); ?>
-<div class="container-sm mt-5">
+<div class="container-sm mt-3">
     <div class="text-center mb-5">
         <h1 class="fw-bold"><?= $title ?></h1>
         <h5><?= date("Y-m-d H:i:s"); ?></h5>
@@ -9,8 +9,8 @@
         <form id="formUser" action="<?= base_url() . 'home/userEditmppAksi/' . $user->id_share ?>" method="post" enctype="multipart/form-data">
             <div class="container-md">
                 <div class="row">
-                    <div class="col-md-2">
-                        <img class="img-fluid" src="<?= base_url('foto-karyawan/') . $user->fotoKaryawan; ?>" alt="">
+                    <div class="col-md-2 d-flex justify-content-center border border-dark">
+                        <img id="imagePreview" class="mx-1 my-1 " src="<?= base_url('foto-karyawan/') . $user->fotoKaryawan; ?>" width="100%" alt="Foto Karyawan">
                     </div>
                     <div class="col-md-5">
                         <div class="mb-3">
@@ -26,9 +26,10 @@
                             <label for="tgl_lahir" class="form-label control-label">Tanggal Lahir</label>
                             <input type="text" name="tgl_lahir" class="form-control" id="tgl_lahir" autocomplete="off" value="<?= $user->tgl_lahir; ?>">
                         </div>
-                        <div class="mb-3">
+                        <div class="form-group mb-3">
                             <label for="fotoKaryawan" class="form-label control-label">Ubah Foto</label>
                             <input type="file" name="fotoKaryawan" class="form-control" id="fotoKaryawan" value="<?= $user->fotoKaryawan; ?>">
+                            <small>(Kosongkan Jika Tidak Mengubah Foto Karyawan)</small>
                         </div>
                     </div>
                     <div class="col-md-5">
@@ -70,6 +71,28 @@
 <script>
     flatpickr("#tgl_lahir", {
         dateFormat: "Y-m-d", // Format tanggal yang diinginkan
+    });
+</script>
+<script>
+    function previewImage(input) {
+        var input = document.getElementById('fotoKaryawan');
+        var imagePreview = document.getElementById('imagePreview');
+
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+
+            reader.onload = function(e) {
+                $('#imagePreview').attr('src', e.target.result);
+            };
+
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            imagePreview.src = "#"; // Reset the image source if no file is selected
+        }
+    }
+
+    $('#fotoKaryawan').change(function() {
+        previewImage(this);
     });
 </script>
 </body>
