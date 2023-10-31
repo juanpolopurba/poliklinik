@@ -54,3 +54,17 @@ select[id='hour'] {
     border-color: var(--tags-focus-border-color);
   }
 /* Tagify  */
+
+/* CSS Kustom */
+.col-w-1 {
+    width: 50px !important; /* Atur lebar kolom "NO" sesuai dengan kebutuhan Anda */
+}
+
+.col-w-2 {
+    width: 150px !important; /* Atur lebar kolom "Tanggal Konsultasi" sesuai dengan kebutuhan Anda */
+}
+
+.col-w-3 {
+    width: 100px !important; /* Atur lebar kolom "Waktu Konsultasi" sesuai dengan kebutuhan Anda */
+}
+/* Tambahkan definisi lebar kolom lainnya sesuai dengan kelas yang telah ditentukan */

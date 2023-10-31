@@ -27,9 +27,10 @@
                             <input type="text" name="tgl_lahir" class="form-control" id="tgl_lahir" autocomplete="off" value="<?= $user->tgl_lahir; ?>">
                         </div>
                         <div class="form-group mb-3">
-                            <label for="fotoKaryawan" class="form-label control-label">Ubah Foto</label>
-                            <input type="file" name="fotoKaryawan" class="form-control" id="fotoKaryawan" value="<?= $user->fotoKaryawan; ?>">
-                            <small>(Kosongkan Jika Tidak Mengubah Foto Karyawan)</small>
+                            <label for="fotoKaryawan" class="form-label control-label">Ubah Foto Via File</label>
+                            <input type="file" name="fotoKaryawan" class="form-control mb-1" id="fotoKaryawan">
+                            <small>(Kosongkan Jika Tidak Mengubah Foto Karyawan)</small><br>
+                            <!-- <button type="button" class="btn btn-sm btn-primary fw-bold mt-1 mb-1" data-bs-toggle="modal" data-bs-target="#DataObatDokter">Ambil Foto Via Camera</button> -->
                         </div>
                     </div>
                     <div class="col-md-5">
@@ -65,9 +66,84 @@
                     </div>
                 </div>
             </div>
+            <!-- <div class="modal fade" id="DataObatDokter" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-md">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <strong>
+                                <h5 class="modal-title" id="staticBackdropLabel">Tambah Data Diagnosa | <?= date("Y-m-d H:i:s") ?></h5>
+                            </strong>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <video id="video" class="form-control" autoplay></video>
+                            <button id="capture" class="btn btn-primary">Ambil Foto</button>
+                            <img id="capturedImage" style="display: none;" class="mt-3" width="100%" alt="Gambar yang diambil">
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Close">Tutup</button>
+                            <button type="button" class="btn btn-primary" id="useImage">Gunakan Gambar</button>
+                        </div>
+                    </div>
+                </div>
+            </div> -->
         </form>
     <?php endforeach ?>
 </div>
+<!-- <script>
+    const video = document.getElementById('video');
+    const captureButton = document.getElementById('capture');
+    const capturedImage = document.getElementById('capturedImage');
+    const useImageBtn = document.getElementById('useImage');
+
+    let stream;
+
+    captureButton.addEventListener('click', () => {
+        navigator.mediaDevices
+            .getUserMedia({
+                video: true
+            })
+            .then((mediaStream) => {
+                stream = mediaStream;
+                video.srcObject = mediaStream;
+                video.style.display = 'block';
+                captureButton.style.display = 'none';
+                useImageBtn.style.display = 'block';
+            })
+            .catch((error) => {
+                console.error('Gagal mengakses kamera:', error);
+            });
+    });
+
+    useImageBtn.addEventListener('click', () => {
+        if (stream) {
+            stream.getTracks().forEach((track) => track.stop());
+        }
+
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        // Konversi gambar yang diambil menjadi data URL
+        const imageData = canvas.toDataURL('image/jpeg'); // Anda dapat mengganti format gambar jika perlu
+
+        // Tampilkan gambar yang diambil di modal
+        capturedImage.src = imageData;
+        capturedImage.style.display = 'block';
+    });
+</script> -->
+<!-- <script>
+    useImageBtn.addEventListener('click', () => {
+        if (capturedImage.src && capturedImage.style.display !== 'none') {
+            const imageData = capturedImage.src;
+            const fotoKaryawanInput = document.getElementById('fotoKaryawan');
+            fotoKaryawanInput.value = imageData;
+        }
+    });
+</script> -->
+
 <script>
     flatpickr("#tgl_lahir", {
         dateFormat: "Y-m-d", // Format tanggal yang diinginkan

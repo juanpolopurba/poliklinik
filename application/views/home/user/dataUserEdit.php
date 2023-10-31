@@ -71,9 +71,9 @@ unset($_SESSION['trxId']);
                                     </select>
                                 </div>
                                 <div class="mb-3">
-                                    <label for="nik" class="form-label">NIK</label>
-                                    <input <?= $login['username'] == $row->username ? 'disabled' : '' ?> type="text" class="form-control" name="nik" id="nik" value="<?= $row->nik ?>">
-                                    <input type="hidden" class="form-control" name="nikLama" id="nikLama" value="<?= $row->nik ?>">
+                                    <label for="idShare" class="form-label">ID SHARE</label>
+                                    <input <?= $login['username'] == $row->username ? 'disabled' : '' ?> type="text" class="form-control" name="idShare" id="idShare" value="<?= $row->idShare ?>">
+                                    <input type="hidden" class="form-control" name="nikLama" id="nikLama" value="<?= $row->idShare ?>">
                                 </div>
                                 <div class="mb-3">
                                     <label for="nama" class="form-label">Nama</label>

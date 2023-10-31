@@ -2,7 +2,7 @@
 <?php echo validation_errors(); ?>
 <div class="container py-5">
     <?php foreach ($obatById as $obat) : ?>
-        <form id="formUser" action="<?= base_url() . '/home/updateDataObat' ?>" method="POST" enctype="multipart/form-data">
+        <form id="formUser" action="<?= base_url() . '/home/editObat/' . $obat->IdObt ?>" method="POST" enctype="multipart/form-data">
             <!-- Start Left Form -->
             <div class="container">
                 <div class="col-md mx-5">

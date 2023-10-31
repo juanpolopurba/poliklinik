@@ -78,7 +78,9 @@
         <div class="row p-0 m-0">
             <div class="col"></div>
             <div class="col"></div>
-            <div class="col p-0 m-0"><a class="btn btn-lg btn-danger fw-bold  my-1 mx-auto" href="<?= base_url('home')  ?>">Tutup</a>
+            <div class="col p-0 m-0">
+
+                <a class="btn btn-lg btn-danger fw-bold  my-1 mx-auto" href="<?= base_url('home')  ?>">Tutup</a>
                 <button type="submit" class="btn btn-lg btn-success fw-bold mx-auto" onclick="submitResultUser(event)">Simpan Perubahan</button>
             </div>
 

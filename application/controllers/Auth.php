@@ -71,7 +71,7 @@ class Auth extends CI_Controller
                             showConfirmButton: false,
                             timer: 2000
                           })</script>");
-                        redirect('home');
+                        redirect('home/dashboardUser');
                     } elseif ($login['roleId'] == 'DOKTER') {
                         $this->session->set_flashdata('message', "<script>Swal.fire({
                             icon: 'success',
@@ -79,7 +79,7 @@ class Auth extends CI_Controller
                             showConfirmButton: false,
                             timer: 2000
                           })</script>");
-                        redirect('home');
+                        redirect('home/dashboardDokter');
                     } else {
                         redirect('auth');
                     }

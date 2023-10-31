@@ -1,7 +1,7 @@
 <?php
 unset($_SESSION['trxId']);
 ?>
-<div class="container-sm mt-5">
+<div class="container-lg mt-1">
     <div class="py-0 d-inline">
         <div class="row mb-3 justify-content-center">
             <div class="col">
@@ -12,7 +12,17 @@ unset($_SESSION['trxId']);
                         <h1 class="text-center">DATA KUNJUNGAN</h1>
                     </div>
                     <div class="card-footer d-flex justify-content-center bg-white">
-                        <a href="<?= base_url('/home') ?>" class="btn btn-danger text-center fw-bold me-1"><i class="fa fa-arrow-alt-circle-left"></i> Kembali</a>
+                        <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') : ?>
+                            <?php foreach ($queryPasienTrx as $stat) : ?>
+                                <?php if ($stat->status !== 'Selesai Pengobatan') : ?>
+                                    <a onclick="selesaiResult('<?= base_url('home/tombolSelesai/' . $stat->trxId) ?>')" class="btn btn-warning text-center fw-bold me-1"><i class="fa fa-arrow-alt-circle-left"></i> Selesaikan Pengobatan</a>
+                                <?php else : ?>
+                                    <a href="<?= base_url('home/dashboardUser') ?>" class="btn btn-danger text-center fw-bold me-1"><i class="fa fa-arrow-alt-circle-left"></i> Kembali</a>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        <?php else : ?>
+                            <a href="<?= base_url('/home/dataPasien') ?>" class="btn btn-danger text-center fw-bold me-1"><i class="fa fa-arrow-alt-circle-left"></i> Kembali</a>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -20,10 +30,10 @@ unset($_SESSION['trxId']);
             </div>
         </div>
     </div>
-    <div class="row">
+    <div class="d-flex flex-row">
         <?php foreach ($queryPasienTrx as $pasien) : ?>
-            <div class="col-lg-8">
-                <div class="card mb-2">
+            <div class="col-lg-8 me-2 d-flex flex-col">
+                <div class="card flex-fill mb-2">
                     <div class="card-header">
                         <div class="row">
                             <div class="col">
@@ -46,72 +56,81 @@ unset($_SESSION['trxId']);
                                 <div class="col me-1 pe-0 py-3">
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">ID SHARE</span>
-                                        <input type="text" class="form-control text-end" placeholder="Username" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->id_share; ?>" readonly>
+                                        <input type="text" class="form-control text-end" aria-describedby="addon-wrapping" value="<?= $pasien->id_share; ?>" readonly>
                                     </div>
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">NAMA PASIEN</span>
-                                        <input type="text" class="form-control text-end" placeholder="Username" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->nama; ?>" readonly>
+                                        <input type="text" class="form-control text-end" aria-describedby="addon-wrapping" value="<?= $pasien->nama; ?>" readonly>
                                     </div>
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">USIA</span>
-                                        <input type="text" class="form-control text-end" placeholder="Username" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->umur; ?>" readonly>
+                                        <input type="text" class="form-control text-end" aria-describedby="addon-wrapping" value="<?= $pasien->umur; ?>" readonly>
                                     </div>
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">JENIS KELAMIN</span>
-                                        <input type="text" class="form-control text-end" placeholder="Username" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->Jk; ?>" readonly>
+                                        <input type="text" class="form-control text-end" aria-describedby="addon-wrapping" value="<?= $pasien->Jk; ?>" readonly>
                                     </div>
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">DEPARTEMEN</span>
-                                        <input type="text" class="form-control text-end" placeholder="Username" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->posisi; ?>" readonly>
+                                        <input type="text" class="form-control text-end" aria-describedby="addon-wrapping" value="<?= $pasien->posisi; ?>" readonly>
                                     </div>
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">PLANT</span>
-                                        <input type="text" class="form-control text-end" placeholder="Username" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->plant; ?>" readonly>
+                                        <input type="text" class="form-control text-end" aria-describedby="addon-wrapping" value="<?= $pasien->plant; ?>" readonly>
                                     </div>
-                                </div>
-                                <div class="col me-1 px-0 py-3">
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">TANGGAL BEROBAT</span>
-                                        <input type="text" class="form-control text-end" placeholder="Username" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->tglRegis; ?>" readonly>
+                                        <input type="text" class="form-control text-end" aria-describedby="addon-wrapping" value="<?= $pasien->tglRegis; ?>" readonly>
                                     </div>
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">TENSI DARAH</span>
-                                        <input type="text" class="form-control text-end" placeholder="Username" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->tensi_drh; ?>" readonly>
+                                        <input type="text" class="form-control text-end" aria-describedby="addon-wrapping" value="<?= $pasien->tensi_drh; ?>" readonly>
                                     </div>
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">SUHU BADAN</span>
                                         <input type="text" class="form-control text-end" placeholder="Suhu Badan" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->suhuBdn; ?>" readonly>
                                     </div>
+                                </div>
+                                <div class="col me-1 pe-0 py-3">
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">GULA DARAH</span>
                                         <input type="text" class="form-control text-end" placeholder="Gula Darah" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->gulaDrh; ?>" readonly>
                                     </div>
                                     <div class="input-group flex-nowrap mb-2">
+                                        <span class="input-group-text" id="addon-wrapping">JENIS KONSULTASI</span>
+                                        <input type="text" class="form-control text-end" aria-describedby="addon-wrapping" value="<?= $pasien->consultationType; ?>" readonly>
+                                    </div>
+                                    <div class="input-group flex-nowrap mb-2">
+                                        <span class="input-group-text" id="addon-wrapping">JENIS INSIDEN</span>
+                                        <input type="text" class="form-control text-end" aria-describedby="addon-wrapping" value="<?= $pasien->incidentType; ?>" readonly>
+                                    </div>
+                                    <div class="input-group flex-nowrap mb-2">
+                                        <span class="input-group-text" id="addon-wrapping">KLASIFIKASI TERAPI</span>
+                                        <input type="text" class="form-control text-end" placeholder="Suhu Badan" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->therapyClassification; ?>" readonly>
+                                    </div>
+                                    <div class="input-group flex-nowrap mb-2">
+                                        <span class="input-group-text" id="addon-wrapping">STATUS KEBUGARAN</span>
+                                        <input type="text" class="form-control text-end" placeholder="Suhu Badan" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->fitnessType; ?>" readonly>
+                                    </div>
+                                    <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">PETUGAS</span>
-                                        <input type="text" class="form-control text-end" placeholder="Username" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->created_by; ?>" readonly>
+                                        <input type="text" class="form-control text-end" aria-describedby="addon-wrapping" value="<?= $pasien->medicOfficer; ?>" readonly>
                                     </div>
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">DOKTER</span>
-                                        <input type="text" class="form-control text-end" placeholder="Username" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->dokNama ?? '-'; ?>" readonly>
+                                        <input type="text" class="form-control text-end" placeholder="Akan Tampil Saat Selesai Pemeriksaan" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->dokNama ?? '-'; ?>" readonly>
                                     </div>
-                                </div>
-                                <div class="col-lg-12 py-3 d-flex">
                                     <div class="input-group flex-nowrap mb-2">
-                                        <span class="input-group-text">KELUHAN</span>
-                                        <textarea class="form-control" aria-label="With textarea" rows="2" readonly><?= $pasien->keluhan; ?></textarea>
+                                        <span class="input-group-text me-5" id="addon-wrapping">KETERANGAN SURAT</span>
+                                        <div class="d-flex justify-content-end align-items-center">
+                                            <?php if ($pasien->suratSakit == 'Y') : ?>
+                                                <button type="button" class="btn btn-sm btn-info fw-bold me-1" id="btnSuratSakit">Surat Sakit</button>
+                                            <?php elseif ($pasien->suratRujuk == 'Y') : ?>
+                                                <button type="button" class="btn btn-sm btn-info fw-bold" id="btnSuratRujuk">Surat Rujuk</button>
+                                            <?php endif; ?>
+                                        </div>
                                     </div>
-                                    <?php foreach ($queryDiagnosaTrx as $diag) : ?>
-                                        <div class="input-group flex-nowrap mb-2 mx-1">
-                                            <span class="input-group-text">DIAGNOSA</span>
-                                            <textarea class="form-control" aria-label="With textarea" rows="2" readonly><?= $diag->KetDiagnosa; ?></textarea>
-                                        </div>
-                                        <div class="input-group flex-nowrap mb-2">
-                                            <span class="input-group-text">ANJURAN</span>
-                                            <textarea class="form-control" aria-label="With textarea" rows="2" readonly><?= $diag->terapi; ?></textarea>
-                                        </div>
-                                    <?php endforeach; ?>
                                 </div>
-
                             </div>
                         </form>
                     </div>
@@ -119,9 +138,9 @@ unset($_SESSION['trxId']);
             </div>
         <?php endforeach; //endforeach queryPasienTrx 
         ?>
-        <div class="col">
+        <div class="col-lg-4" style="height: 50%;">
             <div class="card mb-2">
-                <div class="card-header">Data Obat</div>
+                <div class="card-header">Resep Obat</div>
                 <div class="card-body">
                     <table class="table table-striped" id="tabelResep">
                         <thead>
@@ -135,24 +154,59 @@ unset($_SESSION['trxId']);
                         <tbody>
                             <?php
                             $no = 1;
-                            foreach ($resepByTrx as $resep) :
-                                $namaObat = explode(', ', $resep->KeteranganObt);
-                                $jumlahObat = explode(', ', $resep->quantity);
-                                $satuanObat = explode(', ', $resep->satuan);
+                            if (empty($resepByTrx)) : ?>
+                                <tr>
+                                    <td colspan="4" class="text-center fw-bold">Resep Obat Masih Kosong</td>
+                                </tr>
+                                <?php else :
+                                foreach ($resepByTrx as $resep) :
+                                    $namaObat = explode(', ', $resep->KeteranganObt);
+                                    $jumlahObat = explode(', ', $resep->quantity);
+                                    $satuanObat = explode(', ', $resep->aturan);
 
-                                for ($i = 0; $i < count($namaObat); $i++) : ?>
-
-                                    <tr>
-                                        <td><?= $no++; ?></td>
-                                        <td><?= $namaObat[$i]; ?></td>
-                                        <td class="text-center"><?= $jumlahObat[$i]; ?></td>
-                                        <td><?= $satuanObat[$i]; ?></td>
-                                    </tr>
-
-                                <?php endfor; ?>
-                            <?php endforeach; ?>
+                                    for ($i = 0; $i < count($namaObat); $i++) : ?>
+                                        <tr>
+                                            <td><?= $no++; ?></td>
+                                            <td><?= $namaObat[$i]; ?></td>
+                                            <td class="text-center"><?= $jumlahObat[$i]; ?></td>
+                                            <td><?= $satuanObat[$i]; ?> /Hari</td>
+                                        </tr>
+                            <?php endfor;
+                                endforeach;
+                            endif; ?>
                         </tbody>
                     </table>
+                </div>
+            </div>
+
+            <div class="card mb-2">
+                <div class="card-header">Keluhan Dan Diagnosa</div>
+                <div class="card-body py-1">
+                    <div class="col-lg-12 py-1">
+                        <div class="form-group mb-2">
+                            <label for="keluhan" class="form-label control-label">Keluhan</label>
+                            <input type="text" class="form-control" name="keluhan" rows="2" value="<?= $pasien->keluhan; ?>" readonly></input>
+                        </div>
+                        <?php if (empty($queryDiagnosaTrx)) : ?>
+                            <div class="form-group mb-2 mx-1">
+                                <label class="form-label control-label">Diagnosa</label>
+                                <span class="input-group-text">
+                                    Belum Ada Data Diagnosa
+                                </span>
+                            </div>
+                        <?php else : ?>
+                            <?php foreach ($queryDiagnosaTrx as $diag) : ?>
+                                <div class="form-group mb-2 mx-1">
+                                    <label for="diagnosa" class="form-label control-label">Diagnosa</label>
+                                    <input type="text" class="form-control" name="diagnosa" value="<?= $diag->KetDiagnosa; ?>" readonly></input>
+                                </div>
+                                <div class="form-group mb-2">
+                                    <label for="anjuran" class="form-label control-label">Anjuran</label>
+                                    <input type="text" class="form-control" name="anjuran" value="<?= $diag->terapi; ?>" readonly></input>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
                 </div>
             </div>
         </div>
@@ -160,6 +214,23 @@ unset($_SESSION['trxId']);
 
 
 </div>
+<script>
+    function selesaiResult(url) {
+        Swal.fire({
+            title: "Yakin Ingin Menyelesaikan Pengobatan ?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#4CAF50",
+            cancelButtonColor: "#DC3545",
+            confirmButtonText: "Ya",
+            cancelButtonText: "Batal",
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
+    }
+</script>
 </body>
 
 </html>

@@ -39,11 +39,39 @@
                                 <label for="plant" class="form-label control-label">Plant</label>
                                 <input type="text" name="plant" class="form-control" id="plant" readonly autocomplete="off" value="<?= $pasien->plant; ?>">
                             </div>
-                        </div>
-                        <div class="col-md-6">
                             <div class=" mb-3">
                                 <label for="tglRegis" class="form-label control-label">Tanggal Registrasi</label>
                                 <input type="text" class="form-control" id="tglRegis" name="tglRegis" value="<?= $pasien->tglRegis; ?>">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="consulType" class="form-label control-label">Jenis Konsultasi</label>
+                                <select name="consulType" id="consulType" class="form-select">
+                                    <option value="">Pilih Jenis Konsultasi</option>
+                                    <option value="UNCLASSIFIED" <?= ($pasien->consultationType == 'UNCLASSIFIED') ? 'selected' : ''; ?>>UNCLASSIFIED</option>
+                                    <option value="WORK-RELATED" <?= ($pasien->consultationType == 'WORK-RELATED') ? 'selected' : ''; ?>>WORK-RELATED</option>
+                                    <option value="NON WORK-RELATED" <?= ($pasien->consultationType == 'NON WORK-RELATED') ? 'selected' : ''; ?>>NON WORK-RELATED</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="incidentType" class="form-label control-label">Jenis Insiden</label>
+                                <select name="incidentType" id="incidentType" class="form-select">
+                                    <option value="">Pilih Jenis Insiden</option>
+                                    <option value="INJURY" <?= ($pasien->incidentType == 'INJURY') ? 'selected' : ''; ?>>INJURY</option>
+                                    <option value="ILLNESS" <?= ($pasien->incidentType == 'ILLNESS') ? 'selected' : ''; ?>>ILLNESS</option>
+                                    <option value="INDUCTION VISIT" <?= ($pasien->incidentType == 'INDUCTION VISIT') ? 'selected' : ''; ?>>INDUCTION VISIT</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="ketBerobat" class="form-label control-label">Keterangan Berobat</label>
+                                <select name="ketBerobat" id="ketBerobat" class="form-select">
+                                    <option value="">Pilih Keterangan Berobat</option>
+                                    <option value="Karyawan" <?= ($pasien->ketBerobat == 'Karyawan') ? 'selected' : ''; ?>>Karyawan</option>
+                                    <option value="Suami" <?= ($pasien->ketBerobat == 'Suami') ? 'selected' : ''; ?>>Suami</option>
+                                    <option value="Istri" <?= ($pasien->ketBerobat == 'Istri') ? 'selected' : ''; ?>>Istri</option>
+                                    <option value="Anak" <?= ($pasien->ketBerobat == 'Anak') ? 'selected' : ''; ?>>Anak</option>
+                                </select>
                             </div>
                             <div class="mb-3">
                                 <label for="keluhan" class="form-label control-label">Keluhan</label>
@@ -73,7 +101,7 @@
                                     <input type="text" name="petugasKlinik" class="form-control" id="petugasKlinik" value="<?= $pasien->created_by; ?>" readonly>
                                 </div>
                                 <div class="float-end py-5">
-                                    <a class="btn btn-danger fw-bold mx-2" href="<?= base_url() . 'home' ?>"><i class="fas fa-times"></i> Batal</a>
+                                    <a class="btn btn-danger fw-bold mx-2" href="<?= base_url() . 'home' ?><?= ($login['roleId'] == 'DOKTER') ? '/dashboardDokter' : '/dashboardUser'; ?>"><i class="fas fa-times"></i> Batal</a>
                                     <button type="submit" class="btn btn-success fw-bold" onclick="submitResultUser(event)"> <i class='far fa-save'> </i> Simpan</button>
                                 </div>
                             </div>

@@ -39,17 +39,52 @@ class M_Visual extends CI_Model
     }
 
     // Models Untuk Query Data Pasien START
-    function getPasienTrx($trxId)
+    public function cekTrxIdExists($trxId)
     {
         $this->db->where('trxId', $trxId);
         $query = $this->db->get('tbl_pasien');
+
+        return $query->num_rows() > 0;
+    }
+
+    function countJumlahPengobatan($tglRegis, $idShare)
+    {
+        $this->db->where('tglRegis', $tglRegis);
+        $this->db->where('id_share', $idShare);
+        $query = $this->db->get('tbl_pasien');
+
+        return $query->num_rows();
+    }
+
+    function getPasienTrx($trxId)
+    {
+        $this->db->select("*");
+        $this->db->from('tbl_pasien');
+        $this->db->where('trxId', $trxId);
+        $query = $this->db->get();
         return $query->result();
+    }
+
+    function getDiagnosaStatus($trxId)
+    {
+        $this->db->select('diagnosa');
+        $this->db->from('tbl_pasien');
+        $this->db->where('trxId', $trxId);
+
+        $query = $this->db->get();
+
+        if ($query->num_rows() > 0) {
+            return $query->row()->diagnosa;
+        } else {
+            return false;
+        }
     }
 
     public function getPasienTbl()
     {
         $this->db->select("*");
         $this->db->from("tbl_pasien");
+        $this->db->order_by("created_at", "desc");
         $query = $this->db->get();
         return $query->result();
     }
@@ -233,15 +268,43 @@ class M_Visual extends CI_Model
     // Models untuk query Obat End
 
     // Model Untuk Query Data Laporan START
+    public function countDataDiagnosa(): string
+    {
+        return $this->db->count_all("tbm_diagnosa");
+    }
+
+    public function fetch_laporan($limit, $start)
+    {
+        $this->db->limit($limit, $start);
+        $query = $this->db->get("tbm_diagnosa");
+        if ($query->num_rows() > 0) {
+            return $query->result();
+        }
+        return false;
+    }
     function combinedDataLaporan()
     {
-        $this->db->select('tbl_pasien.trxId, tbl_pasien.id_share, tbl_pasien.nama, tbl_pasien.tensi_drh, tbl_pasien.Jk, tbl_pasien.umur, tbl_pasien.plant, tbl_pasien.tglRegis, tbl_pasien.posisi, tbl_pasien.created_by, tbl_pasien.created_at, tbl_pasien.posisi, tbl_pasien.keluhan, tbl_pasien.diagnosa, tbl_pasien.resep, tbl_pasien.suratSakit, tbl_pasien.suratRujuk, tbl_diagnosa.KetDiagnosa, tbl_diagnosa.terapi, tbl_resep.KeteranganObt, tbl_resep.quantity, tbl_resep.satuan', false);
-        $this->db->distinct();
+        $this->db->select('
+            tbl_pasien.*, 
+            tbl_diagnosa.KetDiagnosa, 
+            tbl_diagnosa.terapi, 
+            tbl_diagnosa.created_by, 
+            tbl_resep.KeteranganObt, 
+            tbl_resep.quantity, 
+            tbl_resep.aturan
+            ');
         $this->db->from('tbl_pasien');
-        $this->db->join('tbl_diagnosa', 'tbl_pasien.trxId = tbl_diagnosa.trxId');
-        $this->db->join('tbl_resep', 'tbl_pasien.trxId = tbl_diagnosa.trxId');
+        $this->db->join('tbl_diagnosa', 'tbl_pasien.trxId = tbl_diagnosa.trxId', 'left');
+        $this->db->join('tbl_resep', 'tbl_pasien.trxId = tbl_resep.trxId', 'left');
+        $this->db->where('status', 'Selesai Pengobatan');
+
         $query = $this->db->get();
-        return $query->result();
+
+        if ($query->num_rows() > 0) {
+            return $query->result();
+        } else {
+            return array(); // Data tidak ditemukan
+        }
     }
 
     function combinedDataById($id)
@@ -264,6 +327,26 @@ class M_Visual extends CI_Model
 
         $query = $this->db->get();
         return $query->row()->id_share;
+    }
+
+    public function getSortedLaporan($tanggal_start, $tanggal_end)
+    {
+        // Ambil data laporan pasien yang sudah di-sort
+        $this->db->select('*');
+        $this->db->from('tbl_pasien');
+        $this->db->where('tglRegis >=', $tanggal_start);
+        $this->db->where('tglRegis <=', $tanggal_end);
+        $query = $this->db->get();
+        return $query->result();
+    }
+
+    function getAllLaporanLuar()
+    {
+        $this->db->select("*");
+        $this->db->from("tbl_berobat_luar");
+        $this->db->order_by("tglTerimaForm", "desc");
+        $query = $this->db->get();
+        return $query->result();
     }
 
     // Model Untuk Query Data Laporan END

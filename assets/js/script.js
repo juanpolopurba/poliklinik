@@ -199,7 +199,6 @@ function deleteResult(url) {
 	});
 }
 // End SweetAlert DataTables Delete
-
 // <!-- Function Autofill data Start -->
 function autofillData() {
 	var id_share = document.getElementById("id_share").value;

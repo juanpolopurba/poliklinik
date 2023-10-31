@@ -9,7 +9,7 @@
                         <h1 class="text-center">DATA PASIEN</h1>
                     </div>
                     <div class="card-footer d-flex justify-content-center bg-white">
-                        <a href="<?= base_url('/home') ?>" class="btn btn-info fw-bold"><i class="fas fa-house-user"></i> Dashboard</a>
+                        <a href="<?= base_url() . 'home' ?><?= ($login['roleId'] == 'DOKTER') ? '/dashboardDokter' : '/dashboardUser'; ?>" class="btn btn-info fw-bold"><i class="fas fa-house-user"></i> Dashboard</a>
                         <a href="<?= base_url('/home/dataPasien') ?>" class="mx-1 btn btn-primary fw-bold"><i class="fa fa-retweet"></i> Refresh</a>
                     </div>
                 </div>
@@ -145,11 +145,11 @@
                                                 <input type="text" class="form-control" id="tensi_drh" name="tensi_drh" value="<?= $pasien->tensi_drh ?>" readonly>
                                             </div>
                                             <div class="mb-2">
-                                                <label for=" petugasKlinik" class="form-label control-label">Petugas Poliklinik</label>
+                                                <label for="petugasKlinik" class="form-label control-label">Petugas Poliklinik</label>
                                                 <input type="text" name="petugasKlinik" class="form-control" readonly id="petugasKlinik" value="<?= $pasien->created_by ?>" readonly>
                                             </div>
                                             <div class="mb-2">
-                                                <label for=" dokterKlinik" class="form-label control-label">Dokter Poliklinik</label>
+                                                <label for="dokterKlinik" class="form-label control-label">Dokter Poliklinik</label>
                                                 <input type="text" name="dokterKlinik" class="form-control" readonly id="dokterKlinik" value="<?= $pasien->created_by ?>" readonly>
                                             </div>
                                         </div>

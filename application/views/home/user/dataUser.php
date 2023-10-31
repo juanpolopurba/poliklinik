@@ -11,7 +11,7 @@
                         </div>
 
                         <div class="card-footer d-flex justify-content-center bg-white">
-                            <a href="<?= base_url('/home') ?>" class="me-1"><button type="button" class="btn btn-danger tombolTambahData text-center fw-bold">
+                            <a href="<?= base_url('home/dashboardUser') ?>" class="me-1"><button type="button" class="btn btn-danger tombolTambahData text-center fw-bold">
                                     <i class="fa fa-arrow-alt-circle-left"></i> Kembali
                                 </button></a>
                             <button type="button" class="btn btn-success tombolTambahData text-center fw-bold" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
@@ -36,7 +36,7 @@
                 <tr>
                     <th class="no-sort bg-primary text-white text-center align-middle border border-dark">No</th>
                     <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Status</th>
-                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">NIK</th>
+                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">ID SHARE</th>
                     <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Nama</th>
                     <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Username</th>
                     <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Department</th>
@@ -56,7 +56,7 @@
                                     <?= $row->is_active == '1' ? 'Aktif' : 'Nonaktif' ?>
                                 </span>
                             </td>
-                            <td class="text-center"><?= $row->nik ?></td>
+                            <td class="text-center"><?= $row->idShare ?></td>
                             <td class="text-center"><?= $row->nama ?></td>
                             <td class="text-center"><?= $row->username ?></td>
                             <td class="text-center"><?= $row->department ?></td>
@@ -66,10 +66,10 @@
 
                             <td class="text-center">
                                 <?php if ($login['username'] == $row->username) : ?>
-                                    <a href="<?= base_url('/home/dataUserEdit/') ?><?= $row->nik ?>" class="btn btn-sm btn-dark"><i class="fas fa-eye"></i></a>
+                                    <a href="<?= base_url('/home/dataUserEdit/') ?><?= $row->idShare ?>" class="btn btn-sm btn-dark"><i class="fas fa-eye"></i></a>
                                 <?php else : ?>
-                                    <a href="<?= base_url('/home/dataUserEdit/') ?><?= $row->nik ?>" class="btn btn-sm btn-success"><i class="fas fa-edit"></i></a>
-                                    <a onclick="deleteResult('<?= base_url('/home/deleteDataUser/') ?><?= $row->nik ?>');" class="btn btn-sm btn-danger fw-bold"><i class="fa fa-trash"></i></a>
+                                    <a href="<?= base_url('/home/dataUserEdit/') ?><?= $row->idShare ?>" class="btn btn-sm btn-success"><i class="fas fa-edit"></i></a>
+                                    <a onclick="deleteResult('<?= base_url('/home/deleteDataUser/') ?><?= $row->idShare ?>');" class="btn btn-sm btn-danger fw-bold"><i class="fa fa-trash"></i></a>
                                 <?php endif; ?>
                             </td>
 
@@ -115,8 +115,8 @@
                                             </select>
                                         </div>
                                         <div class="mb-3">
-                                            <label for="nik" class="form-label control-label">NIK</label>
-                                            <input type="text" name="nik" class="form-control" id="nik" autocomplete="off">
+                                            <label for="idShare" class="form-label control-label">ID SHARE</label>
+                                            <input type="text" name="idShare" class="form-control" id="idShare" autocomplete="off">
 
                                         </div>
                                         <div class="mb-3">

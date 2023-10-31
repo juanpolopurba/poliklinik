@@ -1,4 +1,4 @@
-<div class="px-4 container-fluid">
+<div class="px-4 pb-5 container-fluid">
     <div class="py-0 d-inline">
         <div class="row mb-3 justify-content-center">
             <div class="col">
@@ -9,9 +9,15 @@
                         <h1 class="text-center">DATA DIAGNOSA</h1>
                     </div>
                     <div class="card-footer d-flex justify-content-center bg-white">
-                        <a href="<?= base_url('/home') ?>" class="mx-1"><button type="button" class="btn btn-info tombolTambahData text-center fw-bold">
-                                <i class="fas fa-house-user"></i> Dashboard
-                            </button></a>
+                        <?php if ($login['roleId'] == 'DOKTER') : ?>
+                            <a href="<?= base_url('home/dashboardDokter') ?>" class="mx-1"><button type="button" class="btn btn-info tombolTambahData text-center fw-bold">
+                                    <i class="fas fa-house-user"></i> Dashboard
+                                </button></a>
+                        <?php else : ?>
+                            <a href="<?= base_url('home/dashboardUser') ?>" class="mx-1"><button type="button" class="btn btn-info tombolTambahData text-center fw-bold">
+                                    <i class="fas fa-house-user"></i> Dashboard
+                                </button></a>
+                        <?php endif; ?>
                         <a href="<?= base_url('/home/dataDiagnosa') ?>" class="me-1"><button type="button" class="btn btn-primary tombolTambahData text-center fw-bold">
                                 <i class="fa fa-retweet"></i> Refresh
                             </button></a>
@@ -41,12 +47,12 @@
         </thead>
         <tbody>
             <?php
-            $i = 1;
+            $no = 1;
             foreach ($diagnosa as $diag) : ?>
                 <input type="hidden" name="idPasien" value="<?= $diag->IdDiagnosa; ?>">
                 <tr>
                     <td>
-                        <?php echo $i++ ?>
+                        <?php echo $no++ ?>
                     </td>
 
                     <td>
@@ -102,7 +108,7 @@
                         </div>
                     </div>
                 </div>
-                <!-- Static Backdrop Modal Data Resep Obat End -->
+                <!-- Static Backdrop Modal Data Diagnosa Obat End -->
 
                 <!-- Static Backdrop Modal Edit Data Diagnosa Start -->
                 <div class="modal fade" id="editDiagnosa<?= $diag->IdDiagnosa; ?>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
@@ -141,6 +147,7 @@
             ?>
         </tbody>
     </table>
+    <?= $this->pagination->create_links(); ?>
     <!-- Modal Input Diagnosa START -->
     <div class="modal fade" id="inputDiagnosa" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-md">
