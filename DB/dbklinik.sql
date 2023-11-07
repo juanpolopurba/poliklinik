@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS `tbl_diagnosa` (
   `created_by` varchar(50) NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=129 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=132 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Dumping data for table dbklinik.tbl_diagnosa: ~10 rows (approximately)
 REPLACE INTO `tbl_diagnosa` (`id`, `trxId`, `idDiagnosa`, `KetDiagnosa`, `terapi`, `created_by`, `created_at`) VALUES
@@ -66,7 +66,10 @@ REPLACE INTO `tbl_diagnosa` (`id`, `trxId`, `idDiagnosa`, `KetDiagnosa`, `terapi
 	(125, '20231030-2216-061000', '62, 61', 'Abdominal distension, Abdominal mass NOS', 'Istirahat Cukup', 'Nanda', '2023-10-30 15:17:41'),
 	(126, '20231030-2210-061000', '61, 627', 'Abdominal mass NOS + Sweating problem', 'Jangan Banyak Bergerak Pada Bagian Yang Cedera ', 'Nanda', '2023-10-30 15:47:58'),
 	(127, '20231030-2203-061000', '277', 'Subdural Hemorrhage', 'Istirahat dan jangan banyak bergerak', 'Nanda', '2023-10-30 16:37:23'),
-	(128, '20231030-2159-061000', '432', 'Abnormal urine test NOS', 'Minum Oralit', 'Nanda', '2023-10-30 16:39:08');
+	(128, '20231030-2159-061000', '432', 'Abnormal urine test NOS', 'Minum Oralit', 'Nanda', '2023-10-30 16:39:08'),
+	(129, '20231031-0816-061000', '42', 'Abdominal pain epigastric', 'tidur', 'Nanda', '2023-10-31 03:31:43'),
+	(130, '20231031-1137-061000', '295', 'Abnormal involuntary movements', 'Dilarang Berolahraga yang berlebihan', 'Nanda', '2023-10-31 05:48:40'),
+	(131, '20231031-1318-061000', '16', 'Amoebiasis', 'Perbanyak Makan Buah &amp; Sayur', 'Nanda', '2023-10-31 06:19:15');
 
 -- Dumping structure for table dbklinik.tbl_laporan
 CREATE TABLE IF NOT EXISTS `tbl_laporan` (
@@ -124,15 +127,18 @@ CREATE TABLE IF NOT EXISTS `tbl_pasien` (
   `fitnessType` varchar(50) NOT NULL,
   `medicOfficer` varchar(50) NOT NULL,
   PRIMARY KEY (`idPasien`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=68 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=72 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
 
--- Dumping data for table dbklinik.tbl_pasien: ~4 rows (approximately)
+-- Dumping data for table dbklinik.tbl_pasien: ~8 rows (approximately)
 REPLACE INTO `tbl_pasien` (`idPasien`, `trxId`, `id_share`, `nama`, `umur`, `tensi_drh`, `suhuBdn`, `gulaDrh`, `Jk`, `plant`, `tglRegis`, `posisi`, `created_by`, `created_at`, `status`, `keluhan`, `diagnosa`, `resep`, `suratSakit`, `suratRujuk`, `dokNama`, `ketBerobat`, `lokBerobat`, `consultationType`, `incidentType`, `case`, `therapyClassification`, `fitnessType`, `medicOfficer`) VALUES
 	(63, '20231030-2159-061000', '061000', 'Muhammad Rizqi', 23, '110/90', '38', '110', 'PRIA', 'CITEUREUP', '2023-10-30', 'PRODUCTION', 'Bimo', '2023-10-30 16:40:45', 'Selesai Pengobatan', 'Diare', 'Y', 'Y', 'Y', 'N', 'Nanda', 'Karyawan', 'E-CLINIC', 'UNCLASSIFIED', 'ILLNESS', '5ST', 'FIRST AID', 'FIT TO WORK', ''),
 	(64, '20231030-2203-061000', '061000', 'Muhammad Rizqi', 23, '110/90', '38', '120', 'PRIA', 'CITEUREUP', '2023-10-30', 'PRODUCTION', 'Bimo', '2023-10-30 16:40:49', 'Selesai Pengobatan', 'cedera lutut', 'Y', 'Y', 'N', 'Y', 'Nanda', 'Karyawan', 'E-CLINIC', 'WORK-RELATED', 'INJURY', '6ST', 'UNCLASSIFIED', 'UNFIT FOR WORK', ''),
 	(65, '20231030-2210-061000', '061000', 'Muhammad Rizqi', 23, '110/90', '35,5', '110', 'PRIA', 'CITEUREUP', '2023-10-30', 'PRODUCTION', 'Bimo', '2023-10-30 16:40:52', 'Selesai Pengobatan', 'Cedera Tangan', 'Y', 'Y', 'Y', 'N', 'Nanda', 'Karyawan', 'E-CLINIC', 'WORK-RELATED', 'INJURY', '4ST', 'UNCLASSIFIED', 'FIT TO WORK', ''),
 	(66, '20231030-2216-061000', '061000', 'Muhammad Rizqi', 23, '110/90', '35', '100', 'PRIA', 'CITEUREUP', '2023-10-30', 'PRODUCTION', 'Bimo', '2023-10-30 15:19:59', 'Selesai Pengobatan', 'Sakit Kepala Sebelah', 'Y', 'Y', 'N', 'N', 'Nanda', 'Karyawan', 'E-CLINIC', 'NON WORK-RELATED', 'ILLNESS', '3RD', '', '', ''),
-	(67, '20231031-0816-061000', '061000', 'Muhammad Rizqi', 23, '112/90', '38', '90', 'PRIA', 'CITEUREUP', '2023-10-31', 'PRODUCTION', 'wewe', '2023-10-31 01:41:09', 'Proses', 'Masuk Angin', 'N', 'N', 'N', 'N', '', 'Karyawan', 'E-CLINIC', 'UNCLASSIFIED', 'ILLNESS', '0ST', '', '', 'wewe');
+	(67, '20231031-0816-061000', '061000', 'Muhammad Rizqi', 23, '112/90', '38', '90', 'PRIA', 'CITEUREUP', '2023-10-31', 'PRODUCTION', 'wewe', '2023-10-31 04:13:33', 'Selesai Pengobatan', 'Masuk Angin', 'Y', 'Y', 'Y', 'N', 'Nanda', 'Karyawan', 'E-CLINIC', 'UNCLASSIFIED', 'ILLNESS', '0ST', 'UNCLASSIFIED', 'FIT TO WORK', 'wewe'),
+	(68, '20231031-1137-061000', '061000', 'Muhammad Rizqi', 23, '110/90', '38', '110', 'PRIA', 'CITEUREUP', '2023-10-31', 'PRODUCTION', 'wewe', '2023-10-31 05:51:11', 'Selesai Pengobatan', 'Pegel Linu Seminggu', 'Y', 'Y', 'Y', 'N', 'Nanda', 'Istri', 'E-CLINIC', 'UNCLASSIFIED', 'ILLNESS', '1ST', 'UNCLASSIFIED', 'FIT TO WORK', 'Rizqi &amp; Bimo'),
+	(69, '20231031-1318-061000', '061000', 'Muhammad Rizqi', 23, '110/90', '36', '100', 'PRIA', 'CITEUREUP', '2023-10-31', 'PRODUCTION', 'wewe', '2023-10-31 06:20:57', 'Selesai Pengobatan', 'Sakit Punggung', 'Y', 'Y', 'Y', 'N', 'Nanda', 'Karyawan', 'E-CLINIC', 'UNCLASSIFIED', 'ILLNESS', '2ND', 'UNCLASSIFIED', 'FIT TO WORK', 'Rizqi &amp; Bimo'),
+	(71, '20231031-1529-061000', '061000', 'Muhammad Rizqi', 23, '110/90', '35', '90', 'PRIA', 'CITEUREUP', '2023-10-31', 'PRODUCTION', 'wewe', '2023-10-31 08:29:44', 'Proses', 'Sakit Pinggang', 'N', 'N', 'N', 'N', 'Budi', 'Karyawan', 'E-CLINIC', 'WORK-RELATED', 'ILLNESS', '4TH', '', '', 'wewe');
 
 -- Dumping structure for table dbklinik.tbl_resep
 CREATE TABLE IF NOT EXISTS `tbl_resep` (
@@ -145,7 +151,7 @@ CREATE TABLE IF NOT EXISTS `tbl_resep` (
   `created_by` varchar(50) NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=59 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=62 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Dumping data for table dbklinik.tbl_resep: ~12 rows (approximately)
 REPLACE INTO `tbl_resep` (`id`, `trxId`, `IdObt`, `KeteranganObt`, `quantity`, `aturan`, `created_by`, `created_at`) VALUES
@@ -161,7 +167,10 @@ REPLACE INTO `tbl_resep` (`id`, `trxId`, `IdObt`, `KeteranganObt`, `quantity`, `
 	(55, '20231030-2216-061000', '19', 'Bodreg', '3', '3x1', 'Nanda', '2023-10-30 15:17:41'),
 	(56, '20231030-2210-061000', '21', 'Tolak Angin', '1', '3x1', 'Nanda', '2023-10-30 15:47:58'),
 	(57, '20231030-2203-061000', '20', 'OBH', '1', '3', 'Nanda', '2023-10-30 16:37:23'),
-	(58, '20231030-2159-061000', '', 'Oralit', '2', '1', 'Nanda', '2023-10-30 16:39:08');
+	(58, '20231030-2159-061000', '', 'Oralit', '2', '1', 'Nanda', '2023-10-30 16:39:08'),
+	(59, '20231031-0816-061000', '21', 'Tolak Angin', '1', '2', 'Nanda', '2023-10-31 03:31:43'),
+	(60, '20231031-1137-061000', '22', 'Paracetamol', '2', '1', 'Nanda', '2023-10-31 05:48:40'),
+	(61, '20231031-1318-061000', '22', 'Paracetamol', '2', '3', 'Nanda', '2023-10-31 06:19:15');
 
 -- Dumping structure for table dbklinik.tbl_surat_rujuk
 CREATE TABLE IF NOT EXISTS `tbl_surat_rujuk` (
@@ -885,6 +894,23 @@ REPLACE INTO `tbm_diagnosa` (`IdDiagnosa`, `KetDiagnosa`, `created_at`, `created
 	(650, 'Mouth/tongue/lip symptom/complt.', '2023-10-21 07:58:31', ''),
 	(651, 'Fractured Tooth', '2023-10-21 07:58:31', '');
 
+-- Dumping structure for table dbklinik.tbm_dokter
+CREATE TABLE IF NOT EXISTS `tbm_dokter` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `NIK` varchar(15) NOT NULL,
+  `ijinPraktek` varchar(255) NOT NULL,
+  `nama` varchar(100) NOT NULL,
+  `created_at` datetime NOT NULL,
+  `created_by` varchar(50) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idShare` (`NIK`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Dumping data for table dbklinik.tbm_dokter: ~2 rows (approximately)
+REPLACE INTO `tbm_dokter` (`id`, `NIK`, `ijinPraktek`, `nama`, `created_at`, `created_by`) VALUES
+	(3, '11234', '124214', 'Budi', '2023-10-31 15:25:44', 'wewe'),
+	(4, '21124', '211242', 'Andi', '2023-10-31 15:26:01', 'wewe');
+
 -- Dumping structure for table dbklinik.tbm_karyawan
 CREATE TABLE IF NOT EXISTS `tbm_karyawan` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -902,7 +928,7 @@ CREATE TABLE IF NOT EXISTS `tbm_karyawan` (
   UNIQUE KEY `id_share` (`id_share`)
 ) ENGINE=InnoDB AUTO_INCREMENT=581 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Dumping data for table dbklinik.tbm_karyawan: ~561 rows (approximately)
+-- Dumping data for table dbklinik.tbm_karyawan: ~560 rows (approximately)
 REPLACE INTO `tbm_karyawan` (`id`, `id_share`, `namaKaryawan`, `jk`, `tgl_lahir`, `posisi`, `plant`, `created_at`, `created_by`, `umur`, `fotoKaryawan`) VALUES
 	(1, '00084769', 'ENDANG SURYANA', 'Pria', '1964-12-15', 'ENGINEERING', 'CITEUREUP', '2023-10-16 06:19:30', '', '58', 'foto-karyawan-default.png'),
 	(2, '00085336', 'SUTRISNO SUTRISNO', 'Pria', '1963-09-24', 'ENGINEERING', 'CITEUREUP', '2023-10-16 06:19:30', '', '59', 'foto-karyawan-default.png'),
@@ -1481,8 +1507,8 @@ CREATE TABLE IF NOT EXISTS `tbm_obat` (
 
 -- Dumping data for table dbklinik.tbm_obat: ~4 rows (approximately)
 REPLACE INTO `tbm_obat` (`IdObt`, `NamaObt`, `JenisObt`, `Stok`, `KeteranganObt`, `Exp`, `created_by`, `created_at`, `update_at`) VALUES
-	(21, 'Tolak Angin', 'SIRUP', '15', 'Obat Masuk Angin', '2023-10-28', 'Bimo', '2023-10-12 02:05:35', '2023-10-12 02:05:35'),
-	(22, 'Paracetamol', 'TABLET', '20', 'Obat Penurun Panas', '2024-10-31', 'Bimo', '2023-10-31 00:49:31', '2023-10-31 00:49:31'),
+	(21, 'Tolak Angin', 'SIRUP', '14', 'Obat Masuk Angin', '2023-10-28', 'Bimo', '2023-10-12 02:05:35', '2023-10-12 02:05:35'),
+	(22, 'Paracetamol', 'TABLET', '16', 'Obat Penurun Panas', '2024-10-31', 'Bimo', '2023-10-31 00:49:31', '2023-10-31 00:49:31'),
 	(23, 'Bodrex Migra', 'TABLET', '100', 'Obat Sakit Kepala', '2025-10-30', 'Bimo', '2023-10-31 00:58:16', '2023-10-31 00:58:16'),
 	(24, 'OBH', 'SIRUP', '20', 'Obat Batuk Herbal', '2024-10-31', 'wewe', '2023-10-31 01:09:52', '2023-10-31 01:09:52');
 

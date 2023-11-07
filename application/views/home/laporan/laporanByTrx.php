@@ -1,11 +1,19 @@
 <div class="px-4 container-fluid">
     <div class="py-0 d-inline">
-        <div class="row mb-3 justify-content-center">
-            <div class="col-sm-4">
+        <div class="row mb-3">
+            <div class="col">
                 <div class="button mt-2">
-                    <a href="<?= base_url('/home/viewLaporan') ?>"><button type="button" class="btn btn-danger tombolTambahData text-center fw-bold">
-                            <i class="fas fa-chevron-left"></i> Kembali</button>
-                    </a>
+                    <?php if ($login['roleId'] !== 'DOKTER') : ?>
+                        <a href="<?= base_url('/home/viewLaporan') ?>"><button type="button" class="btn btn-danger tombolTambahData text-center fw-bold">
+                                <i class="fas fa-chevron-left"></i> Halaman Laporan</button>
+                        </a>
+                    <?php else : ?>
+                        <?php if (isset($backToInputPasien)) : ?>
+                            <a href="<?= base_url('/home/inputDiagnosa/' . $backToInputPasien) ?>"><button type="button" class="btn btn-danger tombolTambahData text-center fw-bold">
+                                    <i class="fas fa-chevron-left"></i> Halaman Input Diagnosa</button>
+                            </a>
+                        <?php endif; ?>
+                    <?php endif; ?>
                 </div>
             </div>
             <div class="col-sm-4 text-center d-flex align-items-center justify-content-center">
@@ -14,7 +22,7 @@
             <div class="col-sm-4">
                 <div class="button mt-2 text-end">
                     <a href="<?= base_url('/home/rekamMedis/') . $id_share ?>"><button type="button" class="btn btn-info tombolTambahData text-center fw-bold">
-                            Rekam Medis <i class="fas fa-chevron-right"></i></button>
+                            Halaman Rekam Medis <i class="fas fa-chevron-right"></i></button>
                     </a>
                 </div>
             </div>
@@ -24,12 +32,16 @@
     <?php echo $this->session->flashdata('message') ?>
     <?php echo validation_errors(); ?>
     <div class="content">
-        <div class="row">
-            <?php foreach ($pasienByTrx as $pasien) : ?>
-                <div class="col mx-1 px-0 mb-2">
-                    <div class="card">
-                        <div class="card-header">
-                            DATA PASIEN POLIKLINIK - <?= $pasien->nama; ?>
+        <div class="row row-col-2 justify-content-center">
+            <?php foreach ($pasienByTrx as $pasien) :
+                $tensi = $pasien->tensi_drh;
+                $nama = $pasien->nama;
+                $tglBerobat = $pasien->tglRegis;
+            ?>
+                <div class="col-sm-auto col-lg-7 mx-1 px-0 mb-1">
+                    <div class="card border border-success">
+                        <div class="card-header bg-secondary fw-bold text-center border border-success">
+                            DATA PASIEN POLIKLINIK - <?= $pasien->nama; ?> (<?= $pasien->ketBerobat !== 'Karyawan' ? '$pasien->ketBerobat' : 'CLIENT'; ?>)
                         </div>
                         <div class="card-body">
                             <div class="row row-col-2">
@@ -41,7 +53,7 @@
                                         <table class="table custom-table table-hover">
                                             <tr>
                                                 <td>ID SHARE</td>
-                                                <td class="text-end"><?= $pasien->trxId; ?></td>
+                                                <td class="text-end"><?= $pasien->id_share; ?></td>
                                             </tr>
                                             <tr>
                                                 <td>NAMA</td>
@@ -71,39 +83,35 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-                <div class="col-3 mx-1 px-0 mb-2">
-                    <div class="card mb-3">
-                        <div class="card-header">
-                            DATA DIAGNOSA - <?= $this->uri->segment(3); ?>
+                        <div class="card-header text-center bg-secondary border border-success">
+                            <b>KETERANGAN PENGOBATAN</b>
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
                                 <table class="table custom-table table-hover">
                                     <?php foreach ($diagnosaByTrx as $diag) : ?>
                                         <tr>
-                                            <td>TENSI</td>
-                                            <td class="text-end"><?= $diag->trxId; ?></td>
+                                            <td>KETERANGAN PASIEN</td>
+                                            <td class="text-end"><?= $pasien->ketBerobat ?></td>
                                         </tr>
                                         <tr>
                                             <td>KELUHAN</td>
                                             <td class="text-end ps-3"><?= $pasien->keluhan; ?></td>
                                         </tr>
                                         <tr>
-                                            <td>DIAGNOSA</td>
-                                            <td class="text-end ps-3"><?= $diag->KetDiagnosa; ?></td>
+                                            <td>CONSULTATION TYPE</td>
+                                            <td class="text-end ps-3"><?= $pasien->consultationType; ?></td>
                                         </tr>
                                         <tr>
-                                            <td>ANJURAN</td>
-                                            <td class="text-end ps-3"><?= $diag->terapi; ?></td>
+                                            <td>INCIDENT TYPE</td>
+                                            <td class="text-end ps-3"><?= $pasien->incidentType; ?></td>
                                         </tr>
                                         <tr>
                                             <td>KETERANGAN SURAT</td>
                                             <?php if ($pasien->suratRujuk == 'Y' && $pasien->suratSakit == 'Y') : ?>
                                                 <td class="text-end">
-                                                    <button type="button" class="btn btn-sm btn-info fw-bold">Surat Rujuk</button>
-                                                    <button type="button" class="btn btn-sm btn-info fw-bold">Surat Sakit</button>
+                                                    <button type="button" class="btn btn-sm btn-info fw-bold mb-1" data-bs-toggle="modal" data-bs-target="#modalSuratRujuk">Surat Rujuk</button>
+                                                    <button type="button" class="btn btn-sm btn-info fw-bold mb-1" data-bs-toggle="modal" data-bs-target="#modalSuratSakit">Surat Sakit</button>
                                                 </td>
                                             <?php elseif ($pasien->suratRujuk == 'Y') : ?>
                                                 <td class="text-end">
@@ -111,7 +119,8 @@
                                                 </td>
                                             <?php elseif ($pasien->suratSakit == 'Y') : ?>
                                                 <td class="text-end">
-                                                    <button type="button" class="btn btn-sm btn-info fw-bold">Surat Sakit</button>
+                                                    <button type="button" class="btn btn-sm btn-info fw-bold" data-bs-toggle="modal" data-bs-target="#modalSuratSakit">Surat Sakit</button>
+
                                                 </td>
                                             <?php else : ?>
                                                 <td class="text-end">
@@ -125,10 +134,47 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-3 mx-1 px-0 mb-3">
-                    <div class="card mb-3">
-                        <div class="card-header">
-                            DATA RESEP OBAT - <?= $this->uri->segment(3); ?>
+                <div class="col-sm-auto col-lg-4 mx-1 px-0 mb-2">
+                    <div class="card mb-1 border border-success">
+                        <div class="card-header fw-bold bg-secondary text-center border-success">
+                            DATA DIAGNOSA
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table custom-table table-hover">
+                                    <?php foreach ($diagnosaByTrx as $diag) : ?>
+                                        <tr>
+                                            <td>SUBJECTIVE</td>
+                                            <td class="text-end"><?= $diag->subjective; ?></td>
+                                        </tr>
+                                        <tr>
+                                            <td>OBJECTIVE</td>
+                                            <td class="text-end"><input type="text" name="objective" id="objective" class="form-control" value="<?= $diag->objective; ?>" readonly></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="">DIAGNOSA</td>
+                                            <td class="text-end"><textarea name="anjuran" id="anjuran" cols="30" rows="2" class="form-control"><?= $diag->KetDiagnosa; ?></textarea></td>
+                                        </tr>
+                                        <tr>
+                                            <td>ANJURAN</td>
+                                            <td class="text-end ps-3"><?= $diag->terapi; ?></td>
+                                        </tr>
+                                        <tr>
+                                            <td>THERAPY CLASSIFICATION</td>
+                                            <td class="text-end ps-3"><?= $pasien->therapyClassification; ?></td>
+                                        </tr>
+                                        <tr>
+                                            <td>FITNESS STATUS</td>
+                                            <td class="text-end ps-3"><?= $pasien->fitnessType; ?></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card mb-3 border border-success">
+                        <div class="card-header fw-bold border-success text-center bg-secondary">
+                            DATA RESEP OBAT
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
@@ -148,7 +194,7 @@
                                                 <tr>
                                                     <td class="text-center"><?= $namaObat[$i]; ?></td>
                                                     <td class="text-center"><?= $jumlahObat[$i]; ?></td>
-                                                    <td class="text-center"><?= $satuanObat[$i]; ?></td>
+                                                    <td class="text-center"><?= $satuanObat[$i]; ?>/Hari</td>
                                                 </tr>
                                             <?php endfor; ?>
                                         <?php endforeach; ?>
@@ -161,8 +207,142 @@
             <?php endforeach; ?>
         </div>
     </div>
-</div>
+    <!-- Modal Surat Sakit Start -->
+    <div class="modal modal-lg" tabindex="-1" id="modalSuratSakit" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered ">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">SURAT KETERANGAN SAKIT</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="#" method="post" autocomplete="off" id="formSuratSakit">
+                        <?php foreach ($suratSakit as $surat) : ?>
+                            <!-- Form Surat Sakit Start -->
+                            <div class="row">
+                                <div class="col">
+                                    <div class="mb-3">
+                                        <label for="idShare" class="form-label control-label">ID SHARE</label>
+                                        <input type="text" name="idShare" class="form-control" id="idShare" value="<?= $surat->idShare; ?>" readonly>
+                                        <input type="hidden" name="trxId" value="<?= $surat->trxId; ?>">
+                                        <input type="hidden" name="created_by" value="<?= $login['nama']; ?>">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="nama" class="form-label control-label">Nama Pasien</label>
+                                        <input type="text" name="nama" class="form-control" id="nama" value="<?= $surat->nama; ?>" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="umur" class="form-label control-label">Usia</label>
+                                        <input type="text" name="umur" class="form-control" id="umur" value="<?= $pasien->umur; ?>" readonly>
+                                    </div>
+                                    <label for="tglAwal" class="form-label control-label">Tanggal Izin</label>
+                                    <div class="input-group mb-3">
+                                        <span class="input-group-text">Dari</span>
+                                        <input type="text" class="form-control" id="tglAwal" name="tglAwal" placeholder="Tanggal Awal" value="<?= $surat->tglAwal; ?>" disabled>
+                                        <span class="input-group-text">Sampai</span>
+                                        <input type="text" class="form-control" id="tglAkhir" name="tglAkhir" placeholder="Tanggal Akhir" value="<?= $surat->tglAkhir; ?>" disabled>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="mb-3">
+                                        <label for="jk" class="form-label control-label">Jenis Kelamin</label>
+                                        <input type="text" name="jk" class="form-control" id="jk" value="<?= $pasien->Jk; ?>" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="posisi" class="form-label control-label">Department</label>
+                                        <input type="text" name="posisi" class="form-control" id="posisi" value="<?= $pasien->posisi; ?>" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="dokNama" class="form-label control-label">Nama Dokter</label>
+                                        <input type="text" name="dokNama" class="form-control" id="dokNama" value="Dr. <?= $pasien->dokNama; ?>" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="jmlHari" class="form-label control-label">Jumlah Hari</label>
+                                        <input type="text" name="jmlHari" class="form-control" id="jmlHari" value="<?= $surat->jumlahHari; ?> Hari" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Form Surat Sakit End -->
+                        <?php endforeach; ?>
+                </div>
+                <div class=" modal-footer">
+                    <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Tutup</button>
+                </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Modal Surat Sakit End -->
 
+    <!-- Modal Surat Rujuk Start -->
+    <div class="modal modal-lg" tabindex="-1" id="modalSuratRujuk" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered ">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">SURAT RUJUK</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="#" method="post" autocomplete="off" id="formSuratSakit">
+                        <?php foreach ($suratRujuk as $surat) : ?>
+                            <!-- Form Surat Sakit Start -->
+                            <div class="row">
+                                <div class="col">
+                                    <div class="mb-3">
+                                        <label for="idShare" class="form-label control-label">ID SHARE</label>
+                                        <input type="text" name="idShare" class="form-control" id="idShare" value="<?= $surat->idShare; ?>" readonly>
+                                        <input type="hidden" name="trxId" value="<?= $surat->trxId; ?>">
+                                        <input type="hidden" name="created_by" value="<?= $login['nama']; ?>">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="nama" class="form-label control-label">Nama</label>
+                                        <input type="text" name="nama" class="form-control" id="nama" value="<?= $surat->nama; ?>" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="tglLahir" class="form-label control-label">Tanggal Lahir</label>
+                                        <input type="text" name="tglLahir" class="form-control" id="tglLahir" value="<?= $surat->tglLahir; ?>" readonly>
+                                        <div class="mb-3">
+                                            <label for="jk" class="form-label control-label">Jenis Kelamin</label>
+                                            <input type="text" name="jk" class="form-control" id="jk" value="<?= $pasien->Jk; ?>" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="mb-3">
+                                        <label for="diagnosis" class="form-label control-label">Diagnosis</label>
+                                        <input type="text" name="diagnosis" class="form-control" id="diagnosis" value="<?= $surat->diagnosis; ?>" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="pemeriksaan" class="form-label control-label">Permintaan Pemeriksaan</label>
+                                        <input type="text" name="pemeriksaan" class="form-control" id="pemeriksaan" value="<?= $surat->pemeriksaan; ?>" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="dokNama" class="form-label control-label">Nama Dokter</label>
+                                        <input type="text" name="dokNama" class="form-control" id="dokNama" value="Dr. <?= $pasien->dokNama; ?>" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Form Surat Sakit End -->
+                        <?php endforeach; ?>
+                </div>
+                <div class=" modal-footer">
+                    <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Tutup</button>
+                </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Modal Surat Rujuk End -->
+
+</div>
+<script>
+    var textarea = document.getElementById('anjuran');
+
+    textarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+    });
+</script>
 </body>
 
 

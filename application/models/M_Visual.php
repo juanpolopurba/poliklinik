@@ -47,6 +47,16 @@ class M_Visual extends CI_Model
         return $query->num_rows() > 0;
     }
 
+    function getNamaDokter($trxId): string
+    {
+        $this->db->select('dokNama');
+        $this->db->from('tbl_pasien');
+        $this->db->where('trxId', $trxId);
+
+        $query = $this->db->get();
+        return $query->row()->dokNama;
+    }
+
     function countJumlahPengobatan($tglRegis, $idShare)
     {
         $this->db->where('tglRegis', $tglRegis);
@@ -63,6 +73,17 @@ class M_Visual extends CI_Model
         $this->db->where('trxId', $trxId);
         $query = $this->db->get();
         return $query->result();
+    }
+
+    function getTrxInputPasien($id_share)
+    {
+        $this->db->select("trxId");
+        $this->db->from('tbl_pasien');
+        $this->db->where('id_share', $id_share);
+        $this->db->order_by("trxId", "desc");
+        $this->db->limit(1);
+        $query =  $this->db->get();
+        return $query->row()->trxId;
     }
 
     function getDiagnosaStatus($trxId)
@@ -118,6 +139,15 @@ class M_Visual extends CI_Model
         $this->db->select("*");
         $this->db->from("tbl_user");
         $this->db->order_by("created_at", "desc");
+        $query = $this->db->get();
+        return $query->result();
+    }
+
+    function getAllDokter()
+    {
+        $this->db->select("*");
+        $this->db->from("tbm_dokter");
+        $this->db->order_by("nama", "desc");
         $query = $this->db->get();
         return $query->result();
     }
@@ -296,6 +326,7 @@ class M_Visual extends CI_Model
         $this->db->from('tbl_pasien');
         $this->db->join('tbl_diagnosa', 'tbl_pasien.trxId = tbl_diagnosa.trxId', 'left');
         $this->db->join('tbl_resep', 'tbl_pasien.trxId = tbl_resep.trxId', 'left');
+        $this->db->order_by('tglRegis', 'desc');
         $this->db->where('status', 'Selesai Pengobatan');
 
         $query = $this->db->get();
@@ -312,6 +343,18 @@ class M_Visual extends CI_Model
         $this->db->select('*');
         $this->db->from('tbl_pasien');
         $this->db->where('tbl_pasien.id_share', $id);
+        $this->db->join('tbl_diagnosa', 'tbl_diagnosa.trxId = tbl_pasien.trxId');
+        $this->db->join('tbl_resep', 'tbl_resep.trxId = tbl_pasien.trxId');
+
+        $query = $this->db->get();
+        return $query->result();
+    }
+
+    function combinedDataByTrx($trxId)
+    {
+        $this->db->select('*');
+        $this->db->from('tbl_pasien');
+        $this->db->where('tbl_pasien.trxId', $trxId);
         $this->db->join('tbl_diagnosa', 'tbl_diagnosa.trxId = tbl_pasien.trxId');
         $this->db->join('tbl_resep', 'tbl_resep.trxId = tbl_pasien.trxId');
 
@@ -349,5 +392,59 @@ class M_Visual extends CI_Model
         return $query->result();
     }
 
+    public function getTopDiagnosa()
+    {
+        $this->db->select('diagnosis, COUNT(diagnosis) as total');
+        $this->db->from('tbl_laporan'); // Gantilah dengan nama tabel diagnosa Anda
+        $this->db->group_by('diagnosis');
+        $this->db->order_by('total', 'DESC');
+        $this->db->limit(10);
+        $query = $this->db->get();
+
+        return $query->result();
+    }
     // Model Untuk Query Data Laporan END
+
+    // Models Surat Start
+    public function cekSuratSakit($id): bool
+    {
+        $this->db->where('trxId', $id);
+        $query = $this->db->get('tbl_surat_sakit');
+
+        if ($query->num_rows() > 0) {
+            return true;
+        }
+
+        return false;
+    }
+    public function cekSuratRujuk($id): bool
+    {
+        $this->db->where('trxId', $id);
+        $query = $this->db->get('tbl_surat_rujuk');
+
+        if ($query->num_rows() > 0) {
+            return true;
+        }
+
+        return false;
+    }
+
+    function getIdShareByTrx($trxId)
+    {
+        $this->db->select("id_share");
+        $this->db->from("tbl_pasien");
+        $this->db->where('trxId', $trxId);
+        $query = $this->db->get();
+        return $query->row()->id_share;
+    }
+
+    function getTglLahir($idShare)
+    {
+        $this->db->select("tgl_lahir");
+        $this->db->from("tbm_karyawan");
+        $this->db->where('id_share', $idShare);
+        $query = $this->db->get();
+        return $query->row()->tgl_lahir;
+    }
+    // Models Surat End
 }

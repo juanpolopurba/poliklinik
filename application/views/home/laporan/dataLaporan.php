@@ -36,23 +36,25 @@
 
                     </div>
                     <div class="col text-end">
-                        <form action="<?= base_url('home/generateExcel'); ?>" method="POST" id="formExportRange">
-                            <div class="row d-flex-inline align-items-center">
-                                <div class="col form-group my-1">
-                                    <!-- <label for="tanggal_start" class="form-label">Tanggal Awal:</label> -->
-                                    <input type="date" id="tanggal_start" name="tanggal_start" class="form-control" placeholder="Tanggal Awal">
-                                    <span id="tanggal_start_error" class="text-danger"></span>
+                        <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') : ?>
+                            <form action="<?= base_url('home/generateExcel'); ?>" method="POST" id="formExportRange">
+                                <div class="row d-flex-inline align-items-center">
+                                    <div class="col form-group my-1">
+                                        <!-- <label for="tanggal_start" class="form-label">Tanggal Awal:</label> -->
+                                        <input type="date" id="tanggal_start" name="tanggal_start" class="form-control" placeholder="Tanggal Awal">
+                                        <span id="tanggal_start_error" class="text-danger"></span>
+                                    </div>
+                                    <div class="col form-group my-1">
+                                        <!-- <label for="tanggal_end" class="form-label">Tanggal Akhir:</label> -->
+                                        <input type="date" id="tanggal_end" name="tanggal_end" class="form-control" placeholder="Tanggal Akhir">
+                                        <span id="tanggal_end_error" class="text-danger"></span>
+                                    </div>
+                                    <div class="col form-group text-center d-flex justify-content-center align-items-center">
+                                        <button type="submit" id="btnExport" class="btn btn-primary">Export To Excel</button>
+                                    </div>
                                 </div>
-                                <div class="col form-group my-1">
-                                    <!-- <label for="tanggal_end" class="form-label">Tanggal Akhir:</label> -->
-                                    <input type="date" id="tanggal_end" name="tanggal_end" class="form-control" placeholder="Tanggal Akhir">
-                                    <span id="tanggal_end_error" class="text-danger"></span>
-                                </div>
-                                <div class="col form-group text-center d-flex justify-content-center align-items-center">
-                                    <button type="submit" id="btnExport" class="btn btn-primary">Export To Excel</button>
-                                </div>
-                            </div>
-                        </form>
+                            </form>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -62,18 +64,17 @@
                         <thead>
                             <tr class="text-center">
                                 <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">NO</th>
-                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle col-w-2">Tanggal Konsultasi</th>
-                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Waktu Konsultasi</th>
-                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Department</th>
-                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Nama</th>
+                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle col-w-2">Tanggal</th>
+                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Waktu</th>
+                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle col-w-2">Department</th>
+                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle col-w-2">Nama</th>
                                 <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Usia</th>
-                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Perusahaan</th>
+                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle col-w-2">Perusahaan</th>
                                 <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Jenis Kelamin</th>
-                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Keterangan Berobat</th>
-                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Keluhan</th>
+                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle col-w-2">Keterangan Berobat</th>
+                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle col-w-2">Keluhan</th>
                                 <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Keterangan Pasien</th>
-                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Diagnosa</th>
-                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Obat</th>
+                                <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle col-w-2">Diagnosa</th>
                                 <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Aksi</th>
                             </tr>
                         </thead>
@@ -107,7 +108,6 @@
                                         <td><?= $pasien->keluhan; ?></td>
                                         <td><?= $ketPasien ?></td>
                                         <td><?= $pasien->KetDiagnosa ?></td>
-                                        <td><?= $pasien->KeteranganObt ?></td>
                                         <td><a href="<?= base_url('home/laporanByTrx/' . $pasien->trxId); ?>" class="btn btn-sm btn-info fw-bold"><i class="fas fa-notes-medical text-center"></i> Data Pasien</a></td>
                                     </tr>
                                 <?php endif; ?>

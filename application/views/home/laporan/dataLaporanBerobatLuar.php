@@ -26,7 +26,7 @@
     <?php echo $this->session->flashdata('message') ?>
     <?php echo validation_errors(); ?>
     <div class="content">
-        <div class="card mb-5" id="card_tblLaporan">
+        <div class="card mb-5">
             <div class="card-header row d-flex-inline align-items-center">
                 <div class="row row-col-3">
                     <div class="col title-card">
@@ -78,7 +78,8 @@
                         </thead>
                         <tbody>
                             <?php $no = 1;
-                            foreach ($berobatLuar as $pasien) : ?>
+                            foreach ($berobatLuar as $pasien) :
+                                $id = $pasien->idShare; ?>
                                 <tr>
                                     <td class="text-center"><?= $no++; ?></td>
                                     <td class="text-center"><?= $pasien->idShare; ?></td>
@@ -90,15 +91,86 @@
                                     <td><?= $pasien->diagnosa; ?></td>
                                     <td class="text-center"><?= $pasien->tglPengobatan; ?></td>
                                     <td class="text-center"><?= $pasien->jumlahHari; ?> Hari</td>
-                                    <?php if ($login['roleId'] == 'SUPERUSER') : ?>
-                                        <td><a class="btn btn-sm btn-danger fw-bold mb-1" onclick="deleteResult('<?= base_url('home/pasienDelete/') ?><?= $pasien->id ?>');"><i class="fa fa-trash"></i> Hapus</a></td>
+                                    <?php if ($login['roleId'] == 'SUPERUSER' || $login['roleId'] == 'ADMIN') : ?>
+                                        <td class="col-w-2">
+                                            <button type="button" class="btn btn-sm btn-warning fw-bold mb-1" data-bs-toggle="modal" data-bs-target="#edit-<?= $pasien->idShare; ?>"><i class="far fa-edit"></i> Edit</button>
+                                            <a class="btn btn-sm btn-danger fw-bold mb-1" onclick="deleteResult('<?= base_url('home/pasienDelete/') ?><?= $pasien->id ?>');"><i class="fa fa-trash"></i> Hapus</a>
+                                        </td>
                                     <?php endif; ?>
                                 </tr>
+                                <!-- Modal Edit Data Berobat Luar START -->
+                                <div class="modal fade modal-xl" id="edit-<?= $id; ?>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h1 class="modal-title fs-5 fw-bold" id="staticBackdropLabel">DATA BEROBAT LUAR</h1>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <form action="<?= base_url('home/updateDataBerobatLuar/' . $pasien->trxId); ?>" method="post">
+                                                <div class="modal-body">
+                                                    <div class="row">
+                                                        <div class="col">
+                                                            <div class="mb-2">
+                                                                <label for="idShare" class="form-label">ID SHARE</label>
+                                                                <input type="text" name="idShare" id="idShare" class="form-control" value="<?= $id; ?>" readonly>
+                                                                <input type="hidden" name="update_by" value="<?= $login['nama'] ?>">
+                                                                <input type="hidden" name="update_at" value="<?= date("Y-m-d H:i:s"); ?>">
+                                                            </div>
+                                                            <div class="mb-2">
+                                                                <label for="nama" class="form-label">NAMA</label>
+                                                                <input type="text" name="nama" id="nama" class="form-control" value="<?= $pasien->nama; ?>" readonly>
+                                                            </div>
+                                                            <div class="mb-2">
+                                                                <label for="department" class="form-label">DEPARTMENT</label>
+                                                                <input type="text" name="department" id="department" class="form-control" value="<?= $pasien->posisi; ?>" readonly>
+                                                            </div>
+                                                            <div class="mb-2">
+                                                                <label for="tglTerima" class="form-label">TANGGAL TERIMA FORM</label>
+                                                                <input type="text" name="tglTerima" id="tglTerima" class="form-control" value="<?= $pasien->tglTerimaForm ?>" readonly>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="mb-2">
+                                                                <label for="lokBerobat" class="form-label">TEMPAT BEROBAT</label>
+                                                                <input type="text" name="lokBerobat" id="lokBerobat" class="form-control" value="<?= $pasien->namaTempat; ?>">
+                                                            </div>
+                                                            <div class="mb-2">
+                                                                <label for="dokNama" class="form-label">NAMA DOKTER</label>
+                                                                <input type="text" name="dokNama" id="dokNama" class="form-control" value="<?= $pasien->namaDokter; ?>">
+                                                            </div>
+                                                            <div class="mb-2">
+                                                                <label for="diagnosa" class="form-label">DIAGNOSA</label>
+                                                                <input type="text" name="diagnosa" id="diagnosa" class="form-control" value="<?= $pasien->diagnosa; ?>">
+                                                            </div>
+                                                            <div class="mb-2">
+                                                                <label for="tglPengobatan" class="form-label">TANGGAL BEROBAT</label>
+                                                                <input type="text" name="tglPengobatan" id="tglPengobatan" class="form-control" value="<?= $pasien->tglPengobatan; ?>">
+                                                            </div>
+                                                            <label for="tglAwal" class="form-label">TANGGAL SURAT SAKIT</label>
+                                                            <div class="input-group mb-2">
+                                                                <span class="input-group-text">TGL AWAL</span>
+                                                                <input type="text" name="tglAwal" id="tglAwal" class="form-control" value="<?= $pasien->tglAwalSurDok; ?>">
+                                                                <span class="input-group-text">TGL AKHIR</span>
+                                                                <input type="text" name="tglAkhir" id="tglAkhir" class="form-control" value="<?= $pasien->tglAkhirSurDok; ?>">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-danger btn-md" data-bs-dismiss="modal">Batal</button>
+                                                    <button type="submit" class="btn btn-success btn-md">Simpan</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Modal Edit Data Berobat Luar END -->
                             <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
             </div>
+
         </div>
     </div>
     <!-- Validasi Form Expot Excel Start -->

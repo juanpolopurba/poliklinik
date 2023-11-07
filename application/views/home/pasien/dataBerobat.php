@@ -11,11 +11,12 @@ unset($_SESSION['trxId']);
                     <div class="card-header bg-white">
                         <h1 class="text-center">DATA KUNJUNGAN</h1>
                     </div>
-                    <div class="card-footer d-flex justify-content-center bg-white">
+                    <div class="card-footer text-center bg-white">
                         <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') : ?>
                             <?php foreach ($queryPasienTrx as $stat) : ?>
                                 <?php if ($stat->status !== 'Selesai Pengobatan') : ?>
-                                    <a onclick="selesaiResult('<?= base_url('home/tombolSelesai/' . $stat->trxId) ?>')" class="btn btn-warning text-center fw-bold me-1"><i class="fa fa-arrow-alt-circle-left"></i> Selesaikan Pengobatan</a>
+                                    <a onclick="backToDashboard('<?= base_url('home/dashboardUser') ?>')" class="btn btn-danger text-center fw-bold me-auto')"><i class="fa fa-arrow-alt-circle-left"></i> Kembali</a>
+                                    <a onclick="selesaiResult('<?= base_url('home/tombolSelesai/' . $stat->trxId) ?>')" class="btn btn-warning text-center fw-bold me-1">Selesaikan Pengobatan</a>
                                 <?php else : ?>
                                     <a href="<?= base_url('home/dashboardUser') ?>" class="btn btn-danger text-center fw-bold me-1"><i class="fa fa-arrow-alt-circle-left"></i> Kembali</a>
                                 <?php endif; ?>
@@ -89,12 +90,16 @@ unset($_SESSION['trxId']);
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">SUHU BADAN</span>
                                         <input type="text" class="form-control text-end" placeholder="Suhu Badan" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->suhuBdn; ?>" readonly>
+                                        <span class="input-group-text" id="addon-wrapping">°C</span>
+
                                     </div>
                                 </div>
                                 <div class="col me-1 pe-0 py-3">
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">GULA DARAH</span>
                                         <input type="text" class="form-control text-end" placeholder="Gula Darah" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->gulaDrh; ?>" readonly>
+                                        <span class="input-group-text" id="addon-wrapping">mg/dL</span>
+
                                     </div>
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">JENIS KONSULTASI</span>
@@ -106,11 +111,11 @@ unset($_SESSION['trxId']);
                                     </div>
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">KLASIFIKASI TERAPI</span>
-                                        <input type="text" class="form-control text-end" placeholder="Suhu Badan" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->therapyClassification; ?>" readonly>
+                                        <input type="text" class="form-control text-end" placeholder="Klasifikasi Terapi" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->therapyClassification; ?>" readonly>
                                     </div>
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">STATUS KEBUGARAN</span>
-                                        <input type="text" class="form-control text-end" placeholder="Suhu Badan" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->fitnessType; ?>" readonly>
+                                        <input type="text" class="form-control text-end" placeholder="Status Kebugaran" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->fitnessType; ?>" readonly>
                                     </div>
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">PETUGAS</span>
@@ -118,7 +123,7 @@ unset($_SESSION['trxId']);
                                     </div>
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text" id="addon-wrapping">DOKTER</span>
-                                        <input type="text" class="form-control text-end" placeholder="Akan Tampil Saat Selesai Pemeriksaan" aria-label="Username" aria-describedby="addon-wrapping" value="<?= $pasien->dokNama ?? '-'; ?>" readonly>
+                                        <input type="text" class="form-control text-end" placeholder="Akan Tampil Saat Selesai Pemeriksaan" aria-label="Username" aria-describedby="addon-wrapping" value="Dr. <?= $pasien->dokNama ?? '-'; ?>" readonly>
                                     </div>
                                     <div class="input-group flex-nowrap mb-2">
                                         <span class="input-group-text me-5" id="addon-wrapping">KETERANGAN SURAT</span>
@@ -127,6 +132,8 @@ unset($_SESSION['trxId']);
                                                 <button type="button" class="btn btn-sm btn-info fw-bold me-1" id="btnSuratSakit">Surat Sakit</button>
                                             <?php elseif ($pasien->suratRujuk == 'Y') : ?>
                                                 <button type="button" class="btn btn-sm btn-info fw-bold" id="btnSuratRujuk">Surat Rujuk</button>
+                                            <?php else : ?>
+                                                <button type="button" class="btn btn-sm btn-warning fw-bold" id="btnSuratRujuk" disabled>Tidak Ada Surat Sakit / Rujuk</button>
                                             <?php endif; ?>
                                         </div>
                                     </div>
@@ -198,7 +205,7 @@ unset($_SESSION['trxId']);
                             <?php foreach ($queryDiagnosaTrx as $diag) : ?>
                                 <div class="form-group mb-2 mx-1">
                                     <label for="diagnosa" class="form-label control-label">Diagnosa</label>
-                                    <input type="text" class="form-control" name="diagnosa" value="<?= $diag->KetDiagnosa; ?>" readonly></input>
+                                    <textarea type="text" class="form-control" name="diagnosa" rows="2" readonly><?= $diag->KetDiagnosa; ?></textarea>
                                 </div>
                                 <div class="form-group mb-2">
                                     <label for="anjuran" class="form-label control-label">Anjuran</label>
@@ -222,7 +229,7 @@ unset($_SESSION['trxId']);
             showCancelButton: true,
             confirmButtonColor: "#4CAF50",
             cancelButtonColor: "#DC3545",
-            confirmButtonText: "Ya",
+            confirmButtonText: "Ya, Selesaikan!",
             cancelButtonText: "Batal",
         }).then((result) => {
             if (result.isConfirmed) {

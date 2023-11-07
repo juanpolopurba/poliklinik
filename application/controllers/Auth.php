@@ -61,7 +61,8 @@ class Auth extends CI_Controller
                         'username' => $login['username'],
                         'roleId' => $login['roleId'],
                         'nama' => $login['namaPetugas'],
-                        'plant_id' => $login['plant_id']
+                        'plant_id' => $login['plant_id'],
+                        'logged_in' => true,
                     ];
                     $this->session->set_userdata($data);
                     if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') {
@@ -111,8 +112,14 @@ class Auth extends CI_Controller
 
     public function logout()
     {
-        $this->session->unset_userdata('username');
-        $this->session->unset_userdata('roleId');
+        $data = [
+            'username',
+            'roleId',
+            'nama',
+            'plant_id',
+            'logged_in',
+        ];
+        $this->session->unset_userdata($data);
         $this->session->set_flashdata('message', "<script>Swal.fire({
             icon: 'success',
             title: 'Anda Berhasil Keluar',
@@ -123,8 +130,14 @@ class Auth extends CI_Controller
     }
     public function logout2()
     {
-        $this->session->unset_userdata('username');
-        $this->session->unset_userdata('roleId');
+        $data = [
+            'username',
+            'roleId',
+            'nama',
+            'plant_id',
+            'logged_in',
+        ];
+        $this->session->unset_userdata($data);
         $this->session->set_flashdata('message', "<script>Swal.fire({
             icon: 'success',
             title: 'Sesi Anda Telah Berakhir',

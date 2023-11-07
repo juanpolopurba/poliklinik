@@ -18,6 +18,8 @@
                     <div class="mb-2">
                         <label for="idShare" class="form-label control-label">ID SHARE</label>
                         <input type="text" name="idShare" class="form-control" id="idShare" autocomplete="off" onkeypress='return event.charCode >=48 && event.charCode <=57' onkeyup="autofillData()" autofocus>
+                        <input type="hidden" name="created_by" value="<?= $login['nama']; ?>">
+                        <input type="hidden" name="created_at" value="<?= date("Y-m-d H:i:s"); ?>">
                     </div>
                     <div class=" mb-2">
                         <label for="nama" class="form-label control-label">Nama</label>

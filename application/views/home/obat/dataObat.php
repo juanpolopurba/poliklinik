@@ -33,9 +33,7 @@
                 <th class="no-sort bg-primary text-white text-center align-middle border border-dark">No</th>
                 <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Nama Obat</th>
                 <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Jenis Obat</th>
-                <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Stok</th>
                 <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Keterangan</th>
-                <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Kadaluarsa</th>
                 <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Aksi</th>
             </tr>
         </thead>
@@ -56,16 +54,8 @@
                         <?php echo $obat->JenisObt; ?>
                     </td>
                     <td>
-                        <?php echo $obat->Stok; ?>
-                    </td>
-                    <td>
                         <?php echo $obat->KeteranganObt; ?>
-
                     </td>
-                    <td>
-                        <?= $obat->Exp; ?>
-                    </td>
-
                     <td>
                         <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') { ?>
                             <!-- Button Triger Modal Edit Data obat Start-->

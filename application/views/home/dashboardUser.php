@@ -25,7 +25,11 @@
     </div>
 
     <?php echo $this->session->flashdata('message') ?>
-    <?php echo validation_errors(); ?>
+    <?php echo validation_errors();
+    if (isset($strDiagnosa)) {
+        var_dump($strDiagnosa);
+    }
+    ?>
     <table class="table-hover table table-bordered text-center boder border-dark" id="tbl_inputDataPasien" border="1">
         <thead>
             <tr>
@@ -34,6 +38,7 @@
                 <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Nama</th>
                 <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Departemen</th>
                 <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Tanggal Berobat</th>
+                <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Nama Dokter</th>
                 <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Status</th>
                 <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Aksi</th>
             </tr>
@@ -64,6 +69,9 @@
                         </td>
                         <td>
                             <?php echo $pasien->tglRegis ?>
+                        </td>
+                        <td>
+                            Dr. <?php echo $pasien->dokNama ?>
                         </td>
                         <td class="h5">
                             <?php if ($pasien->status == 'Proses') : ?>

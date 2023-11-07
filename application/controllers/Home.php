@@ -31,6 +31,10 @@ class Home extends CI_Controller
                 }
             }
         }
+        if ($this->session->userdata('logged_in') !== TRUE) {
+            // Sesuatu yang dapat Anda tambahkan jika sesi telah habis
+            redirect('auth'); // Redirect ke halaman login
+        }
 
         $this->login = $this->db->get_where(
             'tbl_user',
@@ -96,9 +100,177 @@ class Home extends CI_Controller
         $data['obat'] = $this->M_Visual->getObatTbm();
         $data['queryPasienTrx'] = $this->M_Visual->getPasienTrx($trxId);
         $data['diagnosa'] = $this->M_Visual->getDataDiagnosa();
+        $data['NamaDokter'] = $this->M_Visual->getAllDokter();
+        $data['suratSakit'] = $this->M_Visual->cekSuratSakit($trxId);
+        $data['suratRujuk'] = $this->M_Visual->cekSuratRujuk($trxId);
+        $data['dataObat'] = $this->M_Visual->getObatTbm();
+        $idShare = $this->M_Visual->getIdShareByTrx($trxId);
+        $data['tglLahir'] = $this->M_Visual->getTglLahir($idShare);
+        $data['dokterBertugas'] = $this->M_Visual->getNamaDokter($trxId);
+
 
         $this->load->view('template/header', $data);
         $this->load->view('home/dokter/inputDiagnosa');
+    }
+
+    function inputSuratSakit($trxId)
+    {
+        $data['login'] = $this->login;
+        $data['title'] = 'Input Diagnosa';
+        $data['obat'] = $this->M_Visual->getObatTbm();
+        $data['queryPasienTrx'] = $this->M_Visual->getPasienTrx($trxId);
+        $data['diagnosa'] = $this->M_Visual->getDataDiagnosa();
+        $data['NamaDokter'] = $this->M_Visual->getAllDokter();
+        $data['suratSakit'] = $this->M_Visual->cekSuratSakit($trxId);
+        $data['suratRujuk'] = $this->M_Visual->cekSuratRujuk($trxId);
+        $data['dataObat'] = $this->M_Visual->getObatTbm();
+        $idShare = $this->M_Visual->getIdShareByTrx($trxId);
+        $data['tglLahir'] = $this->M_Visual->getTglLahir($idShare);
+        $data['dokterBertugas'] = $this->M_Visual->getNamaDokter($trxId);
+
+        $this->inputRequired('tglAwal', 'Tanggal Awal');
+        $this->inputRequired('tglAkhir', 'Tanggal Akhir');
+        $this->inputRequired('dokNama', 'Dokter Yang Bertugas');
+
+        if ($this->form_validation->run() == false) {
+
+            $this->load->view('template/header', $data);
+            $this->load->view('home/dokter/inputDiagnosa');
+        } else {
+            $tanggal_awal = htmlspecialchars($this->input->post('tglAwal', true));
+            $tanggal_akhir = htmlspecialchars($this->input->post('tglAkhir', true));
+
+            if ($tanggal_awal && $tanggal_akhir && strtotime($tanggal_awal) > strtotime($tanggal_akhir)) {
+                $this->session->set_flashdata('message', "<script>Swal.fire(
+                    'Gagal',
+                    'Tanggal Akhir Harus Lebih Besar Dari Tanggal Awal',
+                    'error'
+                    )</script>");
+                header('Location: ' . base_url() . 'home/inputDiagnosa/' . $trxId);
+            } else {
+                if ($data['suratSakit'] == true) {
+                    $this->session->set_flashdata('message', "<script>Swal.fire(
+                        'Gagal',
+                        'Pasien Sudah Memiliki Surat Sakit',
+                        'error'
+                        )</script>");
+                    header('Location: ' . base_url() . 'home/inputDiagnosa/' . $trxId);
+                    return;
+                }
+
+                $tanggal_awal_obj = new DateTime($tanggal_awal);
+                $tanggal_akhir_obj = new DateTime($tanggal_akhir);
+
+                $selisih = $tanggal_akhir_obj->diff($tanggal_awal_obj)->days + 1;
+                $dataInput = [
+                    'trxId' => htmlspecialchars($this->input->post('trxId', true)),
+                    'idShare' => htmlspecialchars($this->input->post('idShare', true)),
+                    'nama' => htmlspecialchars($this->input->post('nama', true)),
+                    'umur' => htmlspecialchars($this->input->post('umur', true)),
+                    'jk' => htmlspecialchars($this->input->post('jk', true)),
+                    'posisi' => htmlspecialchars($this->input->post('posisi', true)),
+                    'tglAwal' => $tanggal_awal,
+                    'tglAkhir' => $tanggal_akhir,
+                    'created_by' => htmlspecialchars($this->input->post('created_by', true)),
+                    'created_at' => date("Y-m-d H:i:s"),
+                    'jumlahHari' => $selisih,
+                ];
+
+                $dataSurat = [
+                    'suratSakit' => 'Y',
+                ];
+                $trxId = htmlspecialchars($this->input->post('trxId', true));
+                $where = ['trxId' => $trxId];
+                $this->M_Visual->update_data($where, 'tbl_pasien', $dataSurat);
+                $insert = $this->M_Visual->TambahData('tbl_surat_sakit', $dataInput);
+                if ($insert == false) {
+                    $this->session->set_flashdata('message', "<script>Swal.fire(
+                    'Gagal',
+                    'Surat Sakit Gagal Dibuat',
+                    'error'
+                    )</script>");
+                    header('Location: ' . base_url() . 'home/inputDiagnosa/' . $trxId);
+                } else {
+                    $this->session->set_flashdata('message', "<script>Swal.fire(
+                    'Berhasil',
+                    'Surat Sakit Berhasil Dibuat',
+                    'success'
+                    )</script>");
+                    header('Location: ' . base_url() . 'home/inputDiagnosa/' . $trxId);
+                }
+            }
+        }
+    }
+
+    function inputSuratRujuk($trxId)
+    {
+        $data['login'] = $this->login;
+        $data['title'] = 'Input Diagnosa';
+        $data['obat'] = $this->M_Visual->getObatTbm();
+        $data['queryPasienTrx'] = $this->M_Visual->getPasienTrx($trxId);
+        $data['diagnosa'] = $this->M_Visual->getDataDiagnosa();
+        $data['NamaDokter'] = $this->M_Visual->getAllDokter();
+        $data['suratSakit'] = $this->M_Visual->cekSuratSakit($trxId);
+        $data['suratRujuk'] = $this->M_Visual->cekSuratRujuk($trxId);
+        $data['dataObat'] = $this->M_Visual->getObatTbm();
+        $idShare = $this->M_Visual->getIdShareByTrx($trxId);
+        $data['tglLahir'] = $this->M_Visual->getTglLahir($idShare);
+        $data['dokterBertugas'] = $this->M_Visual->getNamaDokter($trxId);
+
+        $this->inputRequired('dokNama', 'Dokter Yang Bertugas');
+        $this->inputRequired('pemeriksaan', 'Permintaan Pemeriksaan');
+        $this->inputRequired('diagnosis', 'Diagnosis');
+
+        if ($this->form_validation->run() == false) {
+            $this->load->view('template/header', $data);
+            $this->load->view('home/dokter/inputDiagnosa');
+        } else {
+            $inputDiagnosa = array_column(json_decode($this->input->post('diagnosis')), 'value');
+            $pemisah = "-";
+            $diagnosa = [];
+            $hasil = "";
+            foreach ($inputDiagnosa as $inputString) {
+                $parts = explode($pemisah, $inputString); // $parts berisi nama diagnosa
+                if (count($parts) === 2) {
+                    $result = $parts[1];  // Bagian setelah tanda "-"
+                    $diagnosa[] = $result;
+                    $hasil = implode(', ', $diagnosa);
+                }
+            }
+            $dataInput = [
+                'trxId' => htmlspecialchars($this->input->post('trxId', true)),
+                'idShare' => htmlspecialchars($this->input->post('idShare', true)),
+                'nama' => htmlspecialchars($this->input->post('nama', true)),
+                'tglLahir' => htmlspecialchars($this->input->post('tglLahir', true)),
+                'jk' => htmlspecialchars($this->input->post('jk', true)),
+                'pemeriksaan' => implode(' + ', array_column(json_decode($this->input->post('pemeriksaan')), 'value')),
+                'created_by' => htmlspecialchars($this->input->post('created_by', true)),
+                'created_at' => date("Y-m-d H:i:s"),
+                'diagnosis' => $hasil
+            ];
+            $dataSurat = [
+                'suratRujuk' => 'Y',
+            ];
+            $trxId = htmlspecialchars($this->input->post('trxId', true));
+            $where = ['trxId' => $trxId];
+            $this->M_Visual->update_data($where, 'tbl_pasien', $dataSurat);
+            $insert = $this->M_Visual->TambahData('tbl_surat_rujuk', $dataInput);
+            if ($insert == false) {
+                $this->session->set_flashdata('message', "<script>Swal.fire(
+                'Gagal',
+                'Surat Rujuk Gagal Dibuat',
+                'error'
+                )</script>");
+                header('Location: ' . base_url() . 'home/inputDiagnosa/' . $trxId);
+            } else {
+                $this->session->set_flashdata('message', "<script>Swal.fire(
+                'Berhasil',
+                'Surat Rujuk Berhasil Dibuat',
+                'success'
+                )</script>");
+                header('Location: ' . base_url() . 'home/inputDiagnosa/' . $trxId);
+            }
+        }
     }
 
     function updateDiagnosa($trxId)
@@ -108,21 +280,30 @@ class Home extends CI_Controller
         $data['obat'] = $this->M_Visual->getObatTbm();
         $data['queryPasienTrx'] = $this->M_Visual->getPasienTrx($trxId);
         $data['diagnosa'] = $this->M_Visual->getDataDiagnosa();
+        $data['NamaDokter'] = $this->M_Visual->getAllDokter();
+        $data['suratSakit'] = $this->M_Visual->cekSuratSakit($trxId);
+        $data['suratRujuk'] = $this->M_Visual->cekSuratRujuk($trxId);
+        $data['dataObat'] = $this->M_Visual->getObatTbm();
         $status = $this->M_Visual->getDiagnosaStatus($trxId);
+        $idShare = $this->M_Visual->getIdShareByTrx($trxId);
+        $data['tglLahir'] = $this->M_Visual->getTglLahir($idShare);
+        $data['dokterBertugas'] = $this->M_Visual->getNamaDokter($trxId);
+
         $this->inputRequired('Obat[]', 'Nama Obat');
         $this->inputRequired('aturan[]', 'Aturan Penggunaan Obat');
         $this->inputRequired('quantity[]', 'Jumlah Obat');
-        $this->inputRequired('KetDiagnosa[]', 'Keterangan Diagnosa');
+        $this->inputRequired('diagnosa', 'Keterangan Diagnosa');
         $this->inputRequired('terapi', 'Anjuran');
         $this->inputRequired('therapyClassification', 'Klasifikasi Terapi');
         $this->inputRequired('fitnessType', 'Status Kebugaran');
-
+        $this->inputRequired('subjective', 'Subjective');
 
         if ($this->form_validation->run() == false) {
             $this->load->view('template/header', $data);
             $this->load->view('home/dokter/inputDiagnosa');
         } else {
-            $ketDiagnosa = $this->input->post('KetDiagnosa[]');
+            $Diagnosa = implode(' + ', array_column(json_decode($this->input->post('diagnosa')), 'value'));
+            $ketDiagnosa = explode(' + ', $Diagnosa);
             $diagId = array();
             foreach ($ketDiagnosa as $keterangan) { // foreach untuk mengambil ID Diagnosa
                 $idDiagnosa = $this->M_Visual->getDiagnosaIdByKeterangan($keterangan);
@@ -140,30 +321,31 @@ class Home extends CI_Controller
                 }
             }
 
-            $quantities = $this->input->post('quantity[]');
-            for ($i = 0; $i < count($quantities); $i++) {
-                $currentStock = $this->M_Visual->getStokObat($obtId[$i]);
-                if ($currentStock !== false) {
-                    $updatedStock = intval($quantities[$i]);
-                    $this->M_Visual->updateStokObat($obtId[$i], $updatedStock);
-                }
-            }
+            $cekSuratSakit = $this->M_Visual->cekSuratSakit($trxId);
+            $cekSuratRujuk = $this->M_Visual->cekSuratRujuk($trxId);
 
-            $suratRujuk = $this->input->post('suratRujuk');
-            $suratSakit = $this->input->post('suratSakit');
-
-            if (!empty($suratSakit)) {
-                $suratSakit = 'Y';
-                $suratRujuk = 'N';
-            } else if (!empty($suratRujuk)) {
-                $suratRujuk = 'Y';
-                $suratSakit = 'N';
-            } elseif (!empty($suratRujuk) && !empty($suratSakit)) {
-                $suratRujuk = 'Y';
+            if ($cekSuratSakit == true) {
                 $suratSakit = 'Y';
             } else {
-                $suratRujuk = 'N';
                 $suratSakit = 'N';
+            }
+
+            if ($cekSuratRujuk == true) {
+                $suratRujuk = 'Y';
+            } else {
+                $suratRujuk = 'N';
+            }
+            $inputDiagnosa = array_column(json_decode($this->input->post('diagnosa')), 'value');
+            $pemisah = "-";
+            $diagnosa = [];
+            $hasil = "";
+            foreach ($inputDiagnosa as $inputString) {
+                $parts = explode($pemisah, $inputString); // $parts berisi nama diagnosa
+                if (count($parts) === 2) {
+                    $result = $parts[1];  // Bagian setelah tanda "-"
+                    $diagnosa[] = $result;
+                    $hasil = implode(', ', $diagnosa);
+                }
             }
 
             $insertDataTblResep = [
@@ -179,19 +361,20 @@ class Home extends CI_Controller
             $insertDataTblDiagnosa = [
                 'trxId' => htmlspecialchars($this->input->post('trxId')),
                 'idDiagnosa' => htmlspecialchars(implode(', ', $diagId)),
-                'KetDiagnosa' => htmlspecialchars(implode(' + ', $this->input->post('KetDiagnosa[]'))),
+                'KetDiagnosa' => $hasil,
                 'terapi' => htmlspecialchars($this->input->post('terapi')),
+                'subjective' => htmlspecialchars($this->input->post('subjective')),
+                'objective' => htmlspecialchars($this->input->post('objective')),
                 'created_by' => htmlspecialchars($this->input->post('created_by')),
                 'created_at' => htmlspecialchars($this->input->post('created_at')),
             ];
             $updateDataTblPasien = [
                 'status' => 'Selesai Pemeriksaan',
                 'keluhan' => htmlspecialchars($this->input->post('keluhan')),
-                'suratRujuk' => htmlspecialchars($suratRujuk),
-                'suratSakit' => htmlspecialchars($suratSakit),
                 'diagnosa' => 'Y',
                 'resep' => 'Y',
-                'dokNama' => htmlspecialchars($this->input->post('created_by')),
+                'suratSakit' => $suratSakit,
+                'suratRujuk' => $suratRujuk,
                 'therapyClassification' => htmlspecialchars($this->input->post('therapyClassification')),
                 'fitnessType' => htmlspecialchars($this->input->post('fitnessType')),
             ];
@@ -208,7 +391,7 @@ class Home extends CI_Controller
                 $update = $this->M_Visual->update_data($where, 'tbl_pasien', $updateDataTblPasien);
                 $insert_diag = $this->M_Visual->TambahData('tbl_diagnosa', $insertDataTblDiagnosa);
                 $insert_resep = $this->M_Visual->TambahData('tbl_resep', $insertDataTblResep);
-                if ($insert_diag == false && $update == false && $insert_resep == false) {
+                if ($insert_diag == false || $update == false || $insert_resep == false) {
                     $this->session->set_flashdata('message', "<script>Swal.fire(
                 'Gagal',
                 'Data Gagal Di Tambahkan',
@@ -297,19 +480,107 @@ class Home extends CI_Controller
         $status = $this->M_Visual->getStatus($trxId);
         $where = ['trxId' => $trxId];
         $table = 'tbl_pasien';
+        $laporanPasien = $this->M_Visual->combinedDataByTrx($trxId);
 
         if ($status == 'Selesai Pemeriksaan') {
             $data = [
                 'status' => 'Selesai Pengobatan'
             ];
+            foreach ($laporanPasien as $lpr) { //insert data ke tabel laporan
+                $diagnosa = explode(', ', $lpr->KetDiagnosa);
+                $tgl = $lpr->tglRegis;
+                $exp = explode('-', $tgl);
+                $hari = end($exp);
+                $dateString = $lpr->created_at;
+                $jam = substr($dateString, 11, 2);
+                $menit = substr($dateString, 14, 2);
+                $waktu = $jam . ':' . $menit;
+                $type = ($lpr->ketBerobat == 'Karyawan') ? 'CLIENT' : 'FAMILY';
+                $increment = count($diagnosa);
+                if ($increment > 1) {
+                    for ($i = 0; $i < $increment; $i++) {
 
-            $this->M_Visual->update_data($where, $table, $data);
-            $this->session->set_flashdata('message', "<script>Swal.fire(
-                'Berhasil',
-                'Pasien Ini Telah Selesai Pengobatan',
-                'success'
-                )</script>");
-            header('Location: ' . base_url() . 'home/dashboardUser');
+                        $dataPasien = [
+                            'consulDate' => $hari,
+                            'consulTime' => $waktu,
+                            'trxId' => $lpr->trxId,
+                            'idShare' => $lpr->id_share,
+                            'namaPasien' => $lpr->nama,
+                            'umur' => $lpr->umur,
+                            'company' => 'PT. TIRTA INVESTAMA PLANT CITEUREUP',
+                            'sex' => $lpr->Jk,
+                            'type' => $type,
+                            'typeDesc' => $lpr->ketBerobat,
+                            'nationality' => 'INDONESIA',
+                            'case' => $lpr->case,
+                            'incidentType' => $lpr->incidentType,
+                            'subjective' => $lpr->subjective,
+                            'objective' => $lpr->objective,
+                            'diagnosis' => $diagnosa[$i],
+                            'obat' => $lpr->KeteranganObt,
+                            'qty' => $lpr->quantity,
+                            'tglRegis' => $lpr->tglRegis
+                        ];
+
+                        $insert = $this->M_Visual->TambahData('tbl_laporan', $dataPasien);
+                        if ($insert == false) {
+                            $this->session->set_flashdata('message', "<script>Swal.fire(
+                                    'Gagal',
+                                    'Ada Eror Saat Mencoba Memasukan Data Ke Database',
+                                    'error'
+                                    )</script>");
+                            header('Location: ' . base_url() . 'home/dashboardUser');
+                        } else {
+                            $this->M_Visual->update_data($where, $table, $data);
+                            $this->session->set_flashdata('message', "<script>Swal.fire(
+                                    'Berhasil',
+                                    'Pasien Ini Telah Selesai Pengobatan',
+                                    'success'
+                                    )</script>");
+                            header('Location: ' . base_url() . 'home/dashboardUser');
+                        }
+                    }
+                } else {
+                    $dataPasien = [
+                        'consulDate' => $hari,
+                        'consulTime' => $waktu,
+                        'trxId' => $lpr->trxId,
+                        'idShare' => $lpr->id_share,
+                        'namaPasien' => $lpr->nama,
+                        'umur' => $lpr->umur,
+                        'company' => 'PT. TIRTA INVESTAMA PLANT CITEUREUP',
+                        'sex' => $lpr->Jk,
+                        'type' => $type,
+                        'typeDesc' => $lpr->ketBerobat,
+                        'nationality' => 'INDONESIA',
+                        'case' => $lpr->case,
+                        'incidentType' => $lpr->incidentType,
+                        'subjective' => $lpr->subjective,
+                        'objective' => $lpr->objective,
+                        'diagnosis' => $lpr->KetDiagnosa,
+                        'obat' => $lpr->KeteranganObt,
+                        'qty' => $lpr->quantity,
+                    ];
+
+                    $insert = $this->M_Visual->TambahData('tbl_laporan', $dataPasien);
+                    if ($insert == false) {
+                        $this->session->set_flashdata('message', "<script>Swal.fire(
+                                'Gagal',
+                                'Ada Eror Saat Mencoba Memasukan Data Ke Database',
+                                'error'
+                                )</script>");
+                        header('Location: ' . base_url() . 'home/dashboardUser');
+                    } else {
+                        $this->M_Visual->update_data($where, $table, $data);
+                        $this->session->set_flashdata('message', "<script>Swal.fire(
+                                'Berhasil',
+                                'Pasien Ini Telah Selesai Pengobatan',
+                                'success'
+                                )</script>");
+                        header('Location: ' . base_url() . 'home/dashboardUser');
+                    }
+                }
+            }
         } else if ($status == 'Proses') {
             $this->session->set_flashdata('message', "<script>Swal.fire(
                 'Peringatan',
@@ -324,6 +595,95 @@ class Home extends CI_Controller
                 'success'
                 )</script>");
             header('Location: ' . base_url() . 'home/dashboardUser');
+        }
+    }
+
+    function dataDokter()
+    {
+        $data['login'] = $this->login;
+        $data['title'] = 'DATA DOKTER';
+        $data['allDokter'] = $this->M_Visual->getAllDokter();
+
+        $this->load->view('template/header', $data);
+        $this->load->view('home/user/dataDokter');
+    }
+
+    function inputDataDokter()
+    {
+        $this->inputUnique('NIK', 'NIK', 'tbm_dokter');
+        $this->inputRequired('nama', 'Nama Dokter');
+        $this->inputRequired('ijinPraktek', 'Nomor Surat Izin Praktek');
+
+        if ($this->form_validation->run() == false) {
+            $data['login'] = $this->login;
+            $data['title'] = 'DATA DOKTER';
+            $data['allDokter'] = $this->M_Visual->getAllDokter();
+            $this->load->view('template/header', $data);
+            $this->load->view('home/user/dataDokter');
+        } else {
+            $dataInput = [
+                'NIK' => htmlspecialchars($this->input->post('NIK', true)),
+                'nama' => htmlspecialchars($this->input->post('nama', true)),
+                'ijinPraktek' => htmlspecialchars($this->input->post('ijinPraktek', true)),
+                'created_by' => htmlspecialchars($this->input->post('created_by', true))
+            ];
+
+            $insert = $this->M_Visual->TambahData('tbm_dokter', $dataInput);
+            if ($insert == true) {
+                $this->session->set_flashdata('message', "<script>Swal.fire(
+                    'Berhasil',
+                    'Data Dokter Berhasil Ditambahkan',
+                    'success'
+                  )</script>");
+                header('Location: ' . base_url() . 'home/dataDokter');
+            } else {
+                $this->session->set_flashdata('message', "<script>Swal.fire(
+                    'Gagal',
+                    'Data Dokter Gagal Ditambahkan',
+                    'error'
+                  )</script>");
+                header('Location: ' . base_url() . 'home/dataDokter');
+            }
+        }
+    }
+
+    function updateDataDokter($id)
+    {
+        $this->inputUnique('NIK', 'NIK', 'tbm_dokter');
+        $this->inputRequired('nama', 'Nama Dokter');
+        $this->inputRequired('ijinPraktek', 'Nomor Surat Izin Praktek');
+
+        if ($this->form_validation->run() == false) {
+            $data['login'] = $this->login;
+            $data['title'] = 'DATA DOKTER';
+            $data['allDokter'] = $this->M_Visual->getAllDokter();
+            $this->load->view('template/header', $data);
+            $this->load->view('home/user/dataDokter');
+        } else {
+            $dataInput = [
+                'NIK' => htmlspecialchars($this->input->post('NIK', true)),
+                'nama' => htmlspecialchars($this->input->post('nama', true)),
+                'ijinPraktek' => htmlspecialchars($this->input->post('ijinPraktek', true)),
+                'created_by' => htmlspecialchars($this->input->post('created_by', true)),
+                'created_at' => htmlspecialchars($this->input->post('created_at', true)),
+            ];
+            $where = ['id' => $id];
+            $update = $this->M_Visual->update_data($where, 'tbm_dokter', $dataInput);
+            if ($update == true) {
+                $this->session->set_flashdata('message', "<script>Swal.fire(
+                    'Berhasil',
+                    'Data Dokter Berhasil Di Ubah',
+                    'success'
+                  )</script>");
+                header('Location: ' . base_url() . 'home/dataDokter');
+            } else {
+                $this->session->set_flashdata('message', "<script>Swal.fire(
+                    'Gagal',
+                    'Data Dokter Gagal Di Ubah',
+                    'error'
+                  )</script>");
+                header('Location: ' . base_url() . 'home/dataDokter');
+            }
         }
     }
     //End index Petugas
@@ -378,7 +738,9 @@ class Home extends CI_Controller
         $data['queryAllDiagnosa'] = $this->M_Visual->getDataDiagnosa();
         $tglAwal = htmlspecialchars($this->input->post('tglAwalSurDok', true));
         $tglAkhir = htmlspecialchars($this->input->post('tglAkhirSurDok', true));
-
+        $tgl = date("Y-m-d");
+        $idShare = htmlspecialchars($this->input->post('idShare', true));
+        $trxId = $tgl . "-" . $idShare;
         // hitung jumlah hari untuk surat sakit start
         $date_start = new DateTime($tglAwal);
         $date_end = new DateTime($tglAkhir);
@@ -394,6 +756,7 @@ class Home extends CI_Controller
             $this->load->view('home/pasien/dataBerobatLuar');
         } else {
             $inputBerobatLuar = [
+                'trxId' => $trxId,
                 'idShare' => htmlspecialchars($this->input->post('idShare', true)),
                 'nama' => htmlspecialchars($this->input->post('nama', true)),
                 'posisi' => htmlspecialchars($this->input->post('posisi')),
@@ -405,6 +768,8 @@ class Home extends CI_Controller
                 'namaTempat' => htmlspecialchars($this->input->post('namaTempat', true)),
                 'namaDokter' => htmlspecialchars($this->input->post('namaDokter', true)),
                 'diagnosa' => htmlspecialchars(implode(' + ', array_column(json_decode($this->input->post('diagnosa')), 'value')), true),
+                'created_by' => htmlspecialchars($this->input->post('created_by', true)),
+                'created_at' => htmlspecialchars($this->input->post('created_at', true)),
             ];
 
             $insert = $this->M_Visual->TambahData('tbl_berobat_luar', $inputBerobatLuar);
@@ -426,13 +791,77 @@ class Home extends CI_Controller
         }
     }
 
+    function updateDataBerobatLuar($trxId)
+    {
+        $data['login'] = $this->login;
+        $data['berobatLuar'] = $this->M_Visual->getAllLaporanLuar();
+
+        $tglAwal = htmlspecialchars($this->input->post('tglAwal', true));
+        $tglAkhir = htmlspecialchars($this->input->post('tglAkhir', true));
+
+        // hitung jumlah hari untuk surat sakit start
+        $date_start = new DateTime($tglAwal);
+        $date_end = new DateTime($tglAkhir);
+        $selisih = $date_start->diff($date_end);
+        $jumlah_hari = $selisih->days + 1;
+        // hitung jumlah hari untuk surat sakit end
+
+        $this->inputRequired('idShare', 'ID SHARE');
+        $this->inputRequired('diagnosa', 'Diagnosa');
+        $this->inputRequired('lokBerobat', 'Tempat Berobat');
+        $this->inputRequired('dokNama', 'Nama Dokter');
+        $this->inputRequired('tglPengobatan', 'Tanggal Berobat');
+        $this->inputRequired('tglAwal', 'Tanggal Awal');
+        $this->inputRequired('tglAkhir', 'Tanggal Akhir');
+
+        if ($this->form_validation->run() == false) {
+            $this->load->view('template/header', $data);
+            $this->load->view('home/laporan/dataLaporanBerobatLuar');
+        } else {
+            $updateData = [
+                'idShare' => htmlspecialchars($this->input->post('idShare', true)),
+                'nama' => htmlspecialchars($this->input->post('nama', true)),
+                'posisi' => htmlspecialchars($this->input->post('posisi')),
+                'tglPengobatan' => htmlspecialchars($this->input->post('tglPengobatan', true)),
+                'tglAwalSurDok' => $tglAwal,
+                'tglAkhirSurDok' => $tglAkhir,
+                'jumlahHari' => $jumlah_hari,
+                'tglTerimaForm' => htmlspecialchars($this->input->post('tglTerima', true)),
+                'namaTempat' => htmlspecialchars($this->input->post('namaTempat', true)),
+                'namaDokter' => htmlspecialchars($this->input->post('namaDokter', true)),
+                'diagnosa' => htmlspecialchars(implode(' + ', array_column(json_decode($this->input->post('diagnosa')), 'value')), true),
+                'update_at' => htmlspecialchars($this->input->post('update_at', true)),
+                'update_by' => htmlspecialchars($this->input->post('update_by', true)),
+            ];
+            $where = ['trxId' => $trxId];
+            $update = $this->M_Visual->update_data($where, 'tbl_berobat_luar', $updateData);
+            if ($update == true) {
+                $this->session->set_flashdata('message', "<script>Swal.fire(
+                    'Berhasil',
+                    'Data Pengobatan Luar Berhasil Disimpan',
+                    'success'
+                  )</script>");
+                header('Location: ' . base_url() . 'home/dashboardUser');
+            } else {
+                $this->session->set_flashdata('message', "<script>Swal.fire(
+                    'Gagal',
+                    'Data Pengobatan Luar Gagal Diubah',
+                    'error'
+                  )</script>");
+                header('Location: ' . base_url() . 'home/dashboardUser');
+            }
+        }
+    }
+
     function InputDataPasien()
     {
         $this->db->db_debug = false;
         $data['login'] = $this->login;
         $data['title'] = 'Input Data Pasien';
+        $data['NamaDokter'] = $this->M_Visual->getAllDokter();
         $tglRegis = htmlspecialchars($this->input->post('tglRegis', true));
         $idShare = htmlspecialchars($this->input->post('id_share', true));
+
         $jumlahPengobatan = $this->M_Visual->countJumlahPengobatan($tglRegis, $idShare);
 
         $this->inputRequired('id_share', 'ID SHARE');
@@ -448,6 +877,7 @@ class Home extends CI_Controller
         $this->inputRequired('consulType', 'Jenis Konsultasi');
         $this->inputRequired('incidentType', 'Jenis Insiden');
         $this->inputRequired('medicOfficer', 'Petugas Poliklinik');
+        $this->inputRequired('dokNama', 'Dokter Yang Bertugas');
 
         if ($this->form_validation->run() == false) {
             $data['queryPasienTbl'] = $this->M_Visual->getPasienTbl();
@@ -485,31 +915,25 @@ class Home extends CI_Controller
                     return;
                 }
             }
-            if ($jumlahPengobatan > 0) {
-                $imbuhan = "";
-                switch ($jumlahPengobatan) {
-                    case 1:
-                        $imbuhan = 'ST';
-                        break;
-                    case 2:
-                        $imbuhan = 'ND';
-                        break;
-                    case 3:
-                        $imbuhan = 'RD';
-                        break;
-                    case 4:
-                        $imbuhan = 'TH';
-                        break;
-                    case 5:
-                        $imbuhan = 'TH';
-                        break;
-                    default:
-                        $imbuhan = 'ST';
-                        break;
-                }
-            } else {
-                $imbuhan = 'ST';
+            $imbuhan = "";
+            switch ($jumlahPengobatan) {
+                case 0:
+                    $imbuhan = 'ST';
+                    break;
+                case 1:
+                    $imbuhan = 'ND';
+                    break;
+                case 2:
+                    $imbuhan = 'RD';
+                    break;
+                case 3:
+                    $imbuhan = 'TH';
+                    break;
+                default:
+                    $imbuhan = 'TH';
+                    break;
             }
+            $jumlahPengobatan += 1;
             $initialTrxId = str_replace(' ', '', date('Ymd-Hi-') . $this->input->post('id_share'));
             $trxId = $this->generateUniqueTrxId($initialTrxId);
             $tensi = htmlspecialchars($this->input->post('tensi'));
@@ -534,7 +958,8 @@ class Home extends CI_Controller
                 'ketBerobat' => $ketBerobat,
                 'consultationType' => htmlspecialchars($this->input->post('consulType', true)),
                 'incidentType' => htmlspecialchars($this->input->post('incidentType', true)),
-                'medicOfficer' => htmlspecialchars($this->input->post('medicOfficer', true)),
+                'medicOfficer' => html_entity_decode($this->input->post('medicOfficer', true)),
+                'dokNama' => html_entity_decode($this->input->post('dokNama', true)),
                 'case' => $jumlahPengobatan . $imbuhan,
 
 
@@ -1064,9 +1489,6 @@ class Home extends CI_Controller
 
         $this->inputRequired('NamaObt', 'Nama Obat');
         $this->inputRequired('JenisObt', 'Jenis Obat');
-        $this->inputRequired('Stok', 'Kuantitas');
-        $this->inputRequired('KeteranganObt', 'Keterangan Obat');
-        $this->inputRequired('Exp', 'Tanggal Kadaluarsa');
 
         if ($this->form_validation->run() == false) {
             $this->load->view('template/header', $data);
@@ -1075,74 +1497,77 @@ class Home extends CI_Controller
             $insert_data = [
                 'NamaObt' => htmlspecialchars($this->input->post('NamaObt', true)),
                 'JenisObt' => htmlspecialchars($this->input->post('JenisObt', true)),
-                'Stok' => htmlspecialchars($this->input->post('Stok', true)),
                 'KeteranganObt' => htmlspecialchars($this->input->post('KeteranganObt', true)),
-                'Exp' => htmlspecialchars($this->input->post('Exp', true)),
                 'created_by' => htmlspecialchars($this->input->post('created_by', true)),
                 'created_at' => date("Y-m-d H:i:s"),
-                'update_at' => date("Y-m-d H:i:s"),
             ];
             $table = 'tbm_obat';
-            $this->M_Visual->TambahData($table, $insert_data);
-            $this->session->set_flashdata('message', "<script>Swal.fire(
+            $insert = $this->M_Visual->TambahData($table, $insert_data);
+            if ($insert == true) {
+                $this->session->set_flashdata('message', "<script>Swal.fire(
                 'Berhasil',
                 'Data Obat Berhasil Di Simpan',
                 'success'
                 )</script>");
-            header('Location: ' . base_url() . 'home/dataObat');
+                header('Location: ' . base_url() . 'home/dataObat');
+            } else {
+                $this->session->set_flashdata('message', "<script>Swal.fire(
+                    'Gagal',
+                    'Data Obat Gagal Di Simpan',
+                    'error'
+                    )</script>");
+                header('Location: ' . base_url() . 'home/dataObat');
+            }
         }
     }
 
-    // function updateDataObat()
-    // {
-    //     $this->db->db_debug = false;
-    //     $data['login'] = $this->login;
-    //     $data['title'] = 'Data Obat';
-    //     $data['allObat'] = $this->M_Visual->getObatTbm();
+    function tambahDataObatRacikan($trxId) //untuk menangani input racikan obat di halaman input diagnosa
+    {
+        $this->db->db_debug = false;
+        $data['login'] = $this->login;
+        $data['title'] = 'Input Diagnosa';
+        $data['obat'] = $this->M_Visual->getObatTbm();
+        $data['queryPasienTrx'] = $this->M_Visual->getPasienTrx($trxId);
+        $data['diagnosa'] = $this->M_Visual->getDataDiagnosa();
+        $data['NamaDokter'] = $this->M_Visual->getAllDokter();
+        $data['suratSakit'] = $this->M_Visual->cekSuratSakit($trxId);
+        $data['suratRujuk'] = $this->M_Visual->cekSuratRujuk($trxId);
+        $data['dataObat'] = $this->M_Visual->getObatTbm();
 
-    //     $this->inputRequired('NamaObt', 'Nama Obat');
-    //     $this->inputRequired('JenisObt', 'Jenis Obat');
-    //     $this->inputRequired('Stok', 'Kuantitas');
-    //     $this->inputRequired('KeteranganObt', 'Keterangan Obat');
-    //     $this->inputRequired('Exp', 'Tanggal Kadaluarsa');
+        $this->inputRequired('NamaObt', 'Nama Obat');
+        $this->inputRequired('JenisObt', 'Jenis Obat');
+        $this->inputRequired('KeteranganObt', 'Keterangan Campuran Obat');
 
-    //     if ($this->form_validation->run() == false) {
-    //         $this->session->set_flashdata('message', "<script>Swal.fire(
-    //             'Gagal',
-    //             'Data Gagal Di Tambahkan',
-    //             'error'
-    //             )</script>");
-    //         header('Location: ' . base_url() . 'home/editObat');
-    //     } else {
-    //         $update_data = [
-    //             'NamaObt' => htmlspecialchars($this->input->post('NamaObt', true)),
-    //             'JenisObt' => htmlspecialchars($this->input->post('JenisObt', true)),
-    //             'Stok' => htmlspecialchars($this->input->post('Stok', true)),
-    //             'KeteranganObt' => htmlspecialchars($this->input->post('KeteranganObt', true)),
-    //             'Exp' => htmlspecialchars($this->input->post('Exp', true)),
-    //             'update_at' => htmlspecialchars($this->input->post('update_at', true)),
-    //             'created_by' => htmlspecialchars($this->login->nama),
-    //         ];
-    //         $where = ['IdObt' => $this->input->post('IdObt')];
-    //         $table = 'tbm_obat';
-    //         $update = $this->M_Visual->update_data($where, $table, $update_data);
-    //         if ($update == false) {
-    //             $this->session->set_flashdata('message', "<script>Swal.fire(
-    //                 'Gagal',
-    //                 'Data Gagal Di Tambahkan',
-    //                 'error'
-    //                 )</script>");
-    //             header('Location: ' . base_url() . 'home/dataObat');
-    //         } else {
-    //             $this->session->set_flashdata('message', "<script>Swal.fire(
-    //                 'Berhasil',
-    //                 'Data Obat Berhasil Di Simpan',
-    //                 'success'
-    //                 )</script>");
-    //             header('Location: ' . base_url() . 'home/dataObat');
-    //         }
-    //     }
-    // }
+        if ($this->form_validation->run() == false) {
+            $this->load->view('template/header', $data);
+            $this->load->view('home/dokter/inputDiagnosa');
+        } else {
+            $insert_data = [
+                'NamaObt' => htmlspecialchars($this->input->post('NamaObt', true)),
+                'JenisObt' => htmlspecialchars($this->input->post('JenisObt', true)),
+                'KeteranganObt' => implode(' + ', array_column(json_decode($this->input->post('KeteranganObt')), 'value')),
+                'created_by' => htmlspecialchars($this->input->post('created_by', true)),
+                'created_at' => date("Y-m-d H:i:s"),
+            ];
+            $table = 'tbm_obat';
+            $insert = $this->M_Visual->TambahData($table, $insert_data);
+            if ($insert == true) {
+                $this->session->set_flashdata('message', "<script>Swal.fire(
+                'Berhasil',
+                'Data Racikan Obat Berhasil Di Simpan',
+                'success'
+                )</script>");
+                header('Location: ' . base_url() . 'home/inputDiagnosa/' . $trxId);
+            } else {
+                $this->session->set_flashdata('message', "<script>Swal.fire(
+                    'Gagal',
+                    'Data Racikan Obat Gagal Di Simpan',
+                    'error'
+                    )</script>");
+                header('Location: ' . base_url() . 'home/inputDiagnosa/' . $trxId);
+            }
+        }
+    }
 
     function deleteDataObat($IdObt)
     {
@@ -1305,8 +1730,16 @@ class Home extends CI_Controller
     function rekamMedis($id_share)
     {
         $data['login'] = $this->login;
-        $data['title'] = 'Rekam Medis -';
+        $data['title'] = 'Rekam Medis - ' . $id_share;
         $data['rekamMedis'] = $this->M_Visual->getDataById('tbl_pasien', 'id_share', $id_share);
+
+        $from_input_diagnosa = $this->uri->segment(4);
+        if ($from_input_diagnosa == 'from_input_diagnosa') {
+            $data['backToInputPasien'] = $this->M_Visual->getTrxInputPasien($id_share);
+        } else {
+            $data['backToInputPasien'] = "";
+        }
+
         $this->load->view('template/header', $data);
         $this->load->view('home/laporan/rekamMedis');
     }
@@ -1314,11 +1747,13 @@ class Home extends CI_Controller
     function laporanByTrx($trxId)
     {
         $data['login'] = $this->login;
-        $data['title'] = 'Rekam Medis Pasien';
+        $data['title'] = 'Rekam Medis - ' . $trxId;
         $data['pasienByTrx'] = $this->M_Visual->getPasienTrx($trxId);
         $data['diagnosaByTrx'] = $this->M_Visual->getDiagnosaByTrx($trxId);
         $data['resepByTrx'] = $this->M_Visual->getResepByTrx($trxId);
         $data['id_share'] = $this->M_Visual->getIdByTrx($trxId);
+        $data['suratSakit'] = $this->M_Visual->getDataById('tbl_surat_sakit', 'trxId', $trxId);
+        $data['suratRujuk'] = $this->M_Visual->getDataById('tbl_surat_rujuk', 'trxId', $trxId);
         $id_share = $this->M_Visual->getPasienTrx($trxId);
         foreach ($id_share as $id) {
             $id_foto = $id->id_share;
@@ -1343,6 +1778,14 @@ class Home extends CI_Controller
 
         $this->load->view('template/header', $data);
         $this->load->view('home/laporan/laporanByTrx', $data);
+    }
+
+    function insertTblLaporan()
+    {
+        $tanggalAwal = "";
+        $tanggalAkhir = "";
+        $data['login'] = $this->login;
+        $laporan = $this->M_Visual->combinedDataLaporan();
     }
 
     private function sortByDate()
@@ -1508,7 +1951,8 @@ class Home extends CI_Controller
 
             $suhu = $data->suhuBdn;
             $tensi = $data->tensi_drh;
-            $ketPasien = 'TD : ' . $tensi . ' SB : ' . $suhu . ' C';
+            $gulaDarah = $data->gulaDrh;
+            $ketPasien = 'TD : ' . $tensi . ' SB : ' . $suhu . ' C' . ' GDS : ' . $gulaDarah;
             if ($data->Jk == 'PRIA') {
                 $sex = 'MALE';
             } else {
@@ -1577,8 +2021,6 @@ class Home extends CI_Controller
         ];
         $activeWorksheet->getStyle('A3:' . $lastColumn . $lastRow)->applyFromArray($styleArray);
 
-
-
         ob_end_clean();
         $writer = new Xlsx($spreadsheet);
         $filename = 'Data-Laporan-E-Clinic-' . $tanggal_start . '_' . $tanggal_end . '.xlsx';
@@ -1590,24 +2032,30 @@ class Home extends CI_Controller
 
     // Generate File End
 
-    // Controller View Antrian Start
+    //View Antrian Start
     public function dashboardAntrian()
     {
         $data['login'] = $this->login;
         $data['title'] = 'LIST PASIEN';
         $data['diagnosa'] = $this->M_Visual->getDataDiagnosa(); //query diagnosa untuk roleId DOKTER
         $data['queryPasienTbl'] = $this->M_Visual->getPasienTbl();
+        $data['top_diagnosa'] = $this->M_Visual->getTopDiagnosa();
 
         $this->load->view('template/header', $data);
         $this->load->view('home/dashboardAntrian');
     }
 
-    function getDataStatus($trxId)
-    {
-        $status = $this->M_Visual->getStatus($trxId);
+    //View Antrian End
 
-        // Kembalikan status dalam format JSON
-        echo json_encode(['status' => $status]);
+    //Input Hasil Lab START 
+    function inputHasilLab($idShare)
+    {
+        $data['login'] = $this->login;
+        $data['title'] = 'DATA HASIL LABORATORIUM';
+        $data['karyawan'] = $this->M_Visual->getDataByNik($idShare);
+
+        $this->load->view('template/header', $data);
+        $this->load->view('home/karyawan/hasilLab');
     }
-    // Controller View Antrian End
+    //Input Hasil Lab END 
 }

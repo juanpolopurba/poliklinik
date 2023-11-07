@@ -1,5 +1,4 @@
 <div class="px-4 container-fluid">
-
     <?php echo $this->session->flashdata('message') ?>
     <?php echo validation_errors(); ?>
     <div class="content">
@@ -9,9 +8,21 @@
                     <div class="card-header bg-white d-inline ">
                         <div class="row">
                             <div class="col">
-                                <a href="<?= base_url('/home/viewLaporan') ?>"><button type="button" class="btn btn-danger tombolTambahData text-center fw-bold">
-                                        <i class="fas fa-chevron-left"></i> Kembali</button>
-                                </a>
+                                <?php if ($login['roleId'] == 'DOKTER') :
+                                    if (empty($backToInputPasien)) : ?>
+                                        <a href="<?= base_url('/home/dashboardDokter') ?>"><button type="button" class="btn btn-danger tombolTambahData text-center fw-bold">
+                                                <i class="fas fa-chevron-left"></i> Kembali</button>
+                                        </a>
+                                    <?php else : ?>
+                                        <a href="<?= base_url('/home/inputDiagnosa/' . $backToInputPasien) ?>"><button type="button" class="btn btn-danger tombolTambahData text-center fw-bold">
+                                                <i class="fas fa-chevron-left"></i> Kembali</button>
+                                        </a>
+                                    <?php endif; ?>
+                                <?php else : ?>
+                                    <a href="<?= base_url('/home/viewLaporan') ?>"><button type="button" class="btn btn-danger tombolTambahData text-center fw-bold">
+                                            <i class="fas fa-chevron-left"></i> Halaman Laporan</button>
+                                    </a>
+                                <?php endif; ?>
                             </div>
                             <div class="col">
                                 <h3 class="text-center">REKAM MEDIS PASIEN</h3>

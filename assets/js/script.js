@@ -199,6 +199,22 @@ function deleteResult(url) {
 	});
 }
 // End SweetAlert DataTables Delete
+function backToDashboard(url) {
+	Swal.fire({
+		title: "Yakin Ingin Kembali Ke Dashboard?",
+		text: "Jika Pasien Sudah Selesai Pengobatan, Harap Tekan Tombol Selesaikan Pengobatan",
+		icon: "warning",
+		showCancelButton: true,
+		confirmButtonColor: "#0dcaf0",
+		cancelButtonColor: "#6c757d",
+		confirmButtonText: "Kembali Ke Dashboard!",
+		cancelButtonText: "Batal",
+	}).then((result) => {
+		if (result.isConfirmed) {
+			window.location.href = url;
+		}
+	});
+}
 // <!-- Function Autofill data Start -->
 function autofillData() {
 	var id_share = document.getElementById("id_share").value;

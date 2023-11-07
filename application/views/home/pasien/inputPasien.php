@@ -39,6 +39,15 @@
                         <label for="tglRegis" class="form-label control-label">Tanggal Registrasi</label>
                         <input type="text" class="form-control" id="tglRegis" name="tglRegis" value="<?= date('Y-m-d'); ?>">
                     </div>
+                    <div class="mb-2">
+                        <label for="dokNama" class="form-label control-label">Dokter</label>
+                        <select name="dokNama" id="dokNama" class="form-select">
+                            <option value="">Pilih Dokter Yang Bertugas</option>
+                            <?php foreach ($NamaDokter as $dokNama) : ?>
+                                <option value="<?= $dokNama->nama; ?>">Dr. <?= $dokNama->nama; ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                 </div>
                 <div class="col-md-6">
                     <div class="mb-3">
@@ -61,7 +70,7 @@
                         </div>
                     </div>
                     <div class="mb-2">
-                        <label for="consulType" class="form-label control-label">Jenis Konsultasi</label>
+                        <label for="consulType" class="form-label control-label">Consultation Type</label>
                         <select name="consulType" id="consulType" class="form-select">
                             <option value="">Pilih Jenis Konsultasi</option>
                             <option value="UNCLASSIFIED">UNCLASSIFIED</option>
@@ -70,7 +79,7 @@
                         </select>
                     </div>
                     <div class="mb-2">
-                        <label for="incidentType" class="form-label control-label">Jenis Insiden</label>
+                        <label for="incidentType" class="form-label control-label">Incident Type</label>
                         <select name="incidentType" id="incidentType" class="form-select">
                             <option value="">Pilih Jenis Insiden</option>
                             <option value="INJURY">INJURY</option>

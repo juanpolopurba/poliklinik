@@ -94,17 +94,20 @@ unset($_SESSION['trxId']);
                 <div class="collapse navbar-collapse" id="navbarTogglerDemo02">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                Data Dasar
-                            </a>
+                            <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') : ?>
+                                <a class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Data Dasar
+                                </a>
+                            <?php endif; ?>
                             <ul class="nav-item dropdown-menu">
-                                <?php if ($login['roleId'] == 'DOKTER' || $login['roleId'] == 'ADMIN') { ?>
-                                    <li><a class="dropdown-item" href="<?= base_url('home/dataPasien'); ?>">Data Pasien</a></li>
-                                    <li><a class="dropdown-item" href="<?= base_url('home/dataDiagnosa'); ?>">Data Diagnosa</a></li>
+                                <?php if ($login['roleId'] == 'ADMIN') { ?>
+                                    <!-- <li><a class="dropdown-item" href="<?= base_url('home/dataPasien'); ?>">Data Pasien</a></li> -->
+                                    <li><a class="dropdown-item" href="<?= base_url('home/viewLaporan'); ?>">Data Diagnosa</a></li>
                                     <li><a class="dropdown-item" href="<?= base_url('home/dataObat'); ?>">Data Obat</a></li>
                                 <?php } elseif ($login['roleId'] == 'SUPERUSER') { ?>
-                                    <li><a class="dropdown-item" href=" <?= base_url('home/dataPasien'); ?>">Data Pasien</a></li>
+                                    <!-- <li><a class="dropdown-item" href=" <?= base_url('home/dataPasien'); ?>">Data Pasien</a></li> -->
                                     <li><a class="dropdown-item" href="<?= base_url('home/dataUser'); ?>">Data Petugas</a></li>
+                                    <li><a class="dropdown-item" href=" <?= base_url('home/dataDokter'); ?>">Data Dokter</a></li>
                                     <li><a class="dropdown-item" href="<?= base_url('home/dataDiagnosa'); ?>">Data Diagnosa</a></li>
                                     <li><a class="dropdown-item" href=" <?= base_url('home/dataObat'); ?>">Data Obat</a></li>
                                     <li><a class="dropdown-item" href=" <?= base_url('home/dataUsermpp'); ?>">Data Karyawan</a></li>
@@ -123,6 +126,9 @@ unset($_SESSION['trxId']);
                             <li class="nav-item">
                                 <a class="nav-link" href="<?= base_url('home/dashboardAntrian'); ?>">List Pasien</a>
                             </li>
+                        <?php elseif ($login['roleId'] == 'DOKTER') : ?>
+                            <a class="nav-link" href="<?= base_url('home/viewLaporan'); ?>">Data Laporan E-Clinic</a>
+                            <a class="nav-link" href="<?= base_url('home/laporanBerobatLuar'); ?>">Data Laporan Berobat Luar</a>
                         <?php endif; ?>
                     </ul>
                     <div class="dropdown text-end">
