@@ -403,6 +403,18 @@ class M_Visual extends CI_Model
 
         return $query->result();
     }
+
+    function getLaporanBerobatLuar($tglAwal, $tglAkhir)
+    {
+        $this->db->select('*');
+        $this->db->from('tbl_berobat_luar'); // Ganti 'nama_tabel' dengan nama tabel yang sesuai
+        $this->db->where('tglTerimaForm >=', $tglAwal);
+        $this->db->where('tglTerimaForm <=', $tglAkhir);
+        $this->db->order_by('tglTerimaForm', 'asc');
+        $query = $this->db->get();
+
+        return $query->result();
+    }
     // Model Untuk Query Data Laporan END
 
     // Models Surat Start
@@ -445,6 +457,17 @@ class M_Visual extends CI_Model
         $this->db->where('id_share', $idShare);
         $query = $this->db->get();
         return $query->row()->tgl_lahir;
+    }
+
+    function antrianPasien()
+    {
+        $this->db->select("*");
+        $this->db->from("tbl_pasien");
+        $this->db->where('status', 'Proses');
+        $this->db->or_where('status', 'Selesai Pemeriksaan');
+        $this->db->order_by("created_at", "desc");
+        $query = $this->db->get();
+        return $query->result();
     }
     // Models Surat End
 }

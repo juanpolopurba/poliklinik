@@ -20,29 +20,9 @@
     <?php echo $this->session->flashdata('message') ?>
     <?php echo validation_errors(); ?>
     <div class="row">
-        <div class="col-lg-3 pe-1 top-ten-diagnosis">
-            <table class="table-hover table table-bordered text-center boder border-dark" id="tbl_inputDataPasien" border="1">
-                <thead>
-                    <tr>
-                        <th class="no-sort bg-primary text-white text-center align-middle border border-dark">No</th>
-                        <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Nama Diagnosa</th>
-                        <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Jumlah Terdiagnosa</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php $no = 1;
-                    foreach ($top_diagnosa as $diag) : ?>
-                        <tr>
-                            <td><?= $no++; ?></td>
-                            <td><?= $diag->diagnosis; ?></td>
-                            <td><?= $diag->total; ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-        <div class="col-lg-9 ps-1 tabel-antrian ">
-            <table class="table-hover table table-bordered text-center boder border-dark" id="tbl_inputDataPasien" border="1">
+
+        <div class="col tabel-antrian ">
+            <table class="table-hover table table-bordered text-center boder border-dark" id="tbl_antrianPasien" border="1">
                 <thead>
                     <tr>
                         <th class="no-sort bg-primary text-white text-center align-middle border border-dark">No</th>
@@ -81,7 +61,7 @@
                                 <td>
                                     <?php echo $pasien->tglRegis ?>
                                 </td>
-                                <td class="h5">
+                                <td class="h5" id="status-<?= $pasien->trxId; ?>">
                                     <?php //live button status pasien start
                                     if ($pasien->status == 'Proses') : ?>
                                         <button class="btn btn-sm btn-warning fw-bold mb-1">Proses</button>
@@ -117,17 +97,46 @@
         dateFormat: "Y-m-d", // Format tanggal yang diinginkan
     });
 </script>
+
 <script>
-    // Fungsi untuk merefresh halaman setiap 10 detik
-    function refreshPage() {
-        location.reload();
+    function updateTable() {
+        fetch('<?= base_url('home/getAllDataPasien'); ?>')
+            .then(response => response.json())
+            .then(data => {
+                // Pastikan bahwa data.queryPasienTbl adalah array sebelum menggunakan forEach
+                if (data.queryPasienTbl && Array.isArray(data.queryPasienTbl)) {
+                    const tableBody = document.querySelector('#tbl_antrianPasien tbody');
+                    tableBody.innerHTML = '';
+
+                    data.queryPasienTbl.forEach((pasien, index) => {
+                        const row = `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>${pasien.id_share}</td>
+                            <td>${pasien.nama}</td>
+                            <td>${pasien.posisi}</td>
+                            <td>${pasien.tglRegis}</td>
+                            <td class="h5" id="status-${pasien.trxId}">
+                                <button class="btn btn-sm btn-warning fw-bold mb-1">${pasien.status} <i class="fas fa-check"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                        tableBody.innerHTML += row;
+                    });
+                } else {
+                    console.error('Data.queryPasienTbl is not a valid array:', data);
+                }
+            })
+            .catch(error => {
+                console.error('Error updating table:', error);
+            });
     }
 
-    // Merefresh halaman setiap 10 detik (10000 milidetik)
-    setInterval(refreshPage, 10000);
+    updateTable();
+
+    setInterval(updateTable, 5000);
 </script>
 
 </body>
-
 
 </html>

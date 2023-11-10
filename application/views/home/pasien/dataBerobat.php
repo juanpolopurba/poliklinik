@@ -1,6 +1,3 @@
-<?php
-unset($_SESSION['trxId']);
-?>
 <div class="container-lg mt-1">
     <div class="py-0 d-inline">
         <div class="row mb-3 justify-content-center">

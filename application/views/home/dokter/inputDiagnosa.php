@@ -3,10 +3,7 @@
 <div class="container-fluid my-3">
     <?php $trxId = "";
     foreach ($queryPasienTrx as $pasien) :
-        $trxId = $pasien->trxId;
-
-
-    ?>
+        $trxId = $pasien->trxId; ?>
         <form id="formUser" action="<?= base_url() . '/home/updateDiagnosa/' . $pasien->trxId ?>" method="POST" enctype="multipart/form-data" class="py-1 px-1 border rounded" autocomplete="off">
             <!-- Start Left Form -->
             <div class="col-md mx-5">
@@ -74,11 +71,11 @@
                         </div>
                         <div class="mb-2">
                             <label for="keluhan" class="form-label control-label">Keluhan</label>
-                            <textarea name="keluhan" class="form-control" id="keluhan" rows="1"><?= $pasien->keluhan; ?></textarea>
+                            <textarea name="keluhan" class="form-control" id="keluhan" rows="1"><?= ucwords($pasien->keluhan); ?></textarea>
                         </div>
                         <div class="mb-2">
                             <label for="subjective" class="form-label control-label">Subjective</label>
-                            <input type="text" name="subjective" class="form-control" id="subjective" value="<?= set_value('subjective'); ?>" placeholder="Subjective">
+                            <input type="text" name="subjective" class="form-control" id="subjective" value="<?= set_value('subjective'); ?>" placeholder="Subjective" oninput="capitalizeFirstLetter('subjective')">
                         </div>
                         <div class="mb-2">
                             <label for="objective" class="form-label control-label">Objective</label>
@@ -120,7 +117,7 @@
                                         <table class="table table-no-border">
                                             <tr>
                                                 <td colspan="2">Nama Obat</td>
-                                                <td><input type="text" class="form-control" name="Obat[]" id="Obat1" list="dataObat" autocomplete="off" placeholder="Nama Obat" value="<?= set_value('Obat1'); ?>"></td>
+                                                <td><input type="text" class="form-control" name="Obat[]" id="Obat1" list="dataObat" autocomplete="off" placeholder="Nama Obat" value="<?= set_value('Obat1'); ?>" oninput="capitalizeFirstLetter('Obat1')"></td>
                                             </tr>
                                             <tr>
                                                 <td colspan="2">Jumlah Obat</td>
@@ -141,7 +138,7 @@
                                 </div>
                                 <datalist id="dataObat">
                                     <?php foreach ($obat as $obt) { ?>
-                                        <option value="<?= $obt->NamaObt; ?><?= strpos($obt->KeteranganObt, '+') !== false ? " (Racikan)" : " "; ?>" data-id="<?= $obt->IdObt; ?>"></option>
+                                        <option value="<?= $obt->NamaObt; ?>" data-id="<?= $obt->IdObt; ?>"><?= strpos($obt->KeteranganObt, '+') !== false ? " (Racikan : $obt->KeteranganObt)" : " "; ?></option>
                                     <?php } //query All Data Diagnosa
                                     ?>
                                 </datalist>
@@ -453,8 +450,8 @@
     var tagify = new Tagify(input, {
 
         whitelist: [
-            <?php foreach ($dataObat as $row) : ?>
-                <?= '"' . $row->NamaObt . '"' . ',' ?>
+            <?php foreach ($obtBukanRacikan as $obt) : ?>
+                <?= '"' . $obt . '"' . ',' ?>
             <?php endforeach; ?>
         ],
         dropdown: {
@@ -464,7 +461,6 @@
     })
     // Multitag Racikan Obat End
 </script>
-
 <!-- Auto Tambah Box Input Start  -->
 <script>
     var inputCountObt = 1;

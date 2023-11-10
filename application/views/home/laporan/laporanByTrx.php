@@ -1,4 +1,4 @@
-<div class="px-4 container-fluid">
+<div class="px-3 container-fluid">
     <div class="py-0 d-inline">
         <div class="row mb-3">
             <div class="col">
@@ -32,7 +32,7 @@
     <?php echo $this->session->flashdata('message') ?>
     <?php echo validation_errors(); ?>
     <div class="content">
-        <div class="row row-col-2 justify-content-center">
+        <div class="row justify-content-center">
             <?php foreach ($pasienByTrx as $pasien) :
                 $tensi = $pasien->tensi_drh;
                 $nama = $pasien->nama;
@@ -44,7 +44,7 @@
                             DATA PASIEN POLIKLINIK - <?= $pasien->nama; ?> (<?= $pasien->ketBerobat !== 'Karyawan' ? '$pasien->ketBerobat' : 'CLIENT'; ?>)
                         </div>
                         <div class="card-body">
-                            <div class="row row-col-2">
+                            <div class="row">
                                 <div class="col-4" id="colFotoKaryawan">
                                     <img src="<?= base_url('foto-karyawan/') . $fotoKaryawan; ?>" style="width: 100%; height: 100%;" alt="Foto Pasien">
                                 </div>
@@ -144,28 +144,30 @@
                                 <table class="table custom-table table-hover">
                                     <?php foreach ($diagnosaByTrx as $diag) : ?>
                                         <tr>
-                                            <td>SUBJECTIVE</td>
-                                            <td class="text-end"><?= $diag->subjective; ?></td>
+                                            <td colspan="2">SUBJECTIVE</td>
+                                            <td class="text-end"><textarea name="subjective" id="subjective" cols="30" rows="1" class="form-control" disabled><?= $diag->subjective; ?></textarea></td>
                                         </tr>
                                         <tr>
-                                            <td>OBJECTIVE</td>
-                                            <td class="text-end"><input type="text" name="objective" id="objective" class="form-control" value="<?= $diag->objective; ?>" readonly></td>
+                                            <td colspan="2">OBJECTIVE</td>
+                                            <td class="text-end"><textarea name="objective" id="objective" cols="30" rows="1" class="form-control" disabled><?= $diag->objective; ?></textarea></td>
+
                                         </tr>
                                         <tr>
-                                            <td class="">DIAGNOSA</td>
-                                            <td class="text-end"><textarea name="anjuran" id="anjuran" cols="30" rows="2" class="form-control"><?= $diag->KetDiagnosa; ?></textarea></td>
+                                            <td colspan="2">DIAGNOSA</td>
+                                            <td class="text-end"><textarea name="diagnosa" id="diagnosa" cols="30" rows="2" class="form-control" disabled><?= $diag->KetDiagnosa; ?></textarea></td>
                                         </tr>
                                         <tr>
-                                            <td>ANJURAN</td>
-                                            <td class="text-end ps-3"><?= $diag->terapi; ?></td>
+                                            <td colspan="2">ANJURAN</td>
+                                            <td class="text-end"><textarea name="anjuran" id="anjuran" cols="30" rows="2" class="form-control" disabled><?= $diag->terapi; ?></textarea></td>
                                         </tr>
                                         <tr>
-                                            <td>THERAPY CLASSIFICATION</td>
-                                            <td class="text-end ps-3"><?= $pasien->therapyClassification; ?></td>
+                                            <td colspan="2">THERAPY CLASSIFICATION</td>
+                                            <td class="text-end"><input type="text" name="therapy" id="therapy" class="form-control" value="<?= $pasien->therapyClassification; ?>" disabled></td>
                                         </tr>
                                         <tr>
-                                            <td>FITNESS STATUS</td>
-                                            <td class="text-end ps-3"><?= $pasien->fitnessType; ?></td>
+                                            <td colspan="2">FITNESS STATUS</td>
+                                            <td class="text-end"><input type="text" name="fitness" id="fitness" class="form-control" value="<?= $pasien->fitnessType; ?>" disabled></td>
+
                                         </tr>
                                     <?php endforeach; ?>
                                 </table>

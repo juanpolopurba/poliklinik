@@ -87,6 +87,7 @@ class Home extends CI_Controller
         $data['login'] = $this->login;
         $data['title'] = 'DASHBOARD USER';
         $data['queryPasienTbl'] = $this->M_Visual->getPasienTbl();
+        $data['top_diagnosa'] = $this->M_Visual->getTopDiagnosa();
 
         $this->load->view('template/header', $data);
         $this->load->view('home/dashboardUser');
@@ -107,7 +108,14 @@ class Home extends CI_Controller
         $idShare = $this->M_Visual->getIdShareByTrx($trxId);
         $data['tglLahir'] = $this->M_Visual->getTglLahir($idShare);
         $data['dokterBertugas'] = $this->M_Visual->getNamaDokter($trxId);
-
+        $obat = $this->M_Visual->getObatTbm();
+        $obatBukanRacikan = [];
+        foreach ($obat as $obt) {
+            if (strpos($obt->KeteranganObt, ' + ') == false) {
+                $obatBukanRacikan[] = $obt->NamaObt;
+            }
+        }
+        $data['obtBukanRacikan'] = $obatBukanRacikan;
 
         $this->load->view('template/header', $data);
         $this->load->view('home/dokter/inputDiagnosa');
@@ -127,6 +135,14 @@ class Home extends CI_Controller
         $idShare = $this->M_Visual->getIdShareByTrx($trxId);
         $data['tglLahir'] = $this->M_Visual->getTglLahir($idShare);
         $data['dokterBertugas'] = $this->M_Visual->getNamaDokter($trxId);
+        $obat = $this->M_Visual->getObatTbm();
+        $obatBukanRacikan = [];
+        foreach ($obat as $obt) {
+            if (strpos($obt->KeteranganObt, ' + ') == false) {
+                $obatBukanRacikan[] = $obt->NamaObt;
+            }
+        }
+        $data['obtBukanRacikan'] = $obatBukanRacikan;
 
         $this->inputRequired('tglAwal', 'Tanggal Awal');
         $this->inputRequired('tglAkhir', 'Tanggal Akhir');
@@ -216,6 +232,14 @@ class Home extends CI_Controller
         $idShare = $this->M_Visual->getIdShareByTrx($trxId);
         $data['tglLahir'] = $this->M_Visual->getTglLahir($idShare);
         $data['dokterBertugas'] = $this->M_Visual->getNamaDokter($trxId);
+        $obat = $this->M_Visual->getObatTbm();
+        $obatBukanRacikan = [];
+        foreach ($obat as $obt) {
+            if (strpos($obt->KeteranganObt, ' + ') == false) {
+                $obatBukanRacikan[] = $obt->NamaObt;
+            }
+        }
+        $data['obtBukanRacikan'] = $obatBukanRacikan;
 
         $this->inputRequired('dokNama', 'Dokter Yang Bertugas');
         $this->inputRequired('pemeriksaan', 'Permintaan Pemeriksaan');
@@ -288,6 +312,14 @@ class Home extends CI_Controller
         $idShare = $this->M_Visual->getIdShareByTrx($trxId);
         $data['tglLahir'] = $this->M_Visual->getTglLahir($idShare);
         $data['dokterBertugas'] = $this->M_Visual->getNamaDokter($trxId);
+        $obat = $this->M_Visual->getObatTbm();
+        $obatBukanRacikan = [];
+        foreach ($obat as $obt) {
+            if (strpos($obt->KeteranganObt, ' + ') == false) {
+                $obatBukanRacikan[] = $obt->NamaObt;
+            }
+        }
+        $data['obtBukanRacikan'] = $obatBukanRacikan;
 
         $this->inputRequired('Obat[]', 'Nama Obat');
         $this->inputRequired('aturan[]', 'Aturan Penggunaan Obat');
@@ -344,14 +376,14 @@ class Home extends CI_Controller
                 if (count($parts) === 2) {
                     $result = $parts[1];  // Bagian setelah tanda "-"
                     $diagnosa[] = $result;
-                    $hasil = implode(', ', $diagnosa);
+                    $hasil = implode(' + ', $diagnosa);
                 }
             }
 
             $insertDataTblResep = [
                 'trxId' => htmlspecialchars($this->input->post('trxId')),
                 'IdObt' => htmlspecialchars(implode(', ', $obtId)),
-                'KeteranganObt' => htmlspecialchars(implode(', ', $this->input->post('Obat[]'))),
+                'KeteranganObt' => htmlspecialchars(implode(' + ', $this->input->post('Obat[]'))),
                 'aturan' => htmlspecialchars(implode(', ', $this->input->post('aturan[]'))),
                 'quantity' => htmlspecialchars(implode(', ', $this->input->post('quantity[]'))),
                 'created_by' => htmlspecialchars($this->input->post('created_by')),
@@ -738,7 +770,7 @@ class Home extends CI_Controller
         $data['queryAllDiagnosa'] = $this->M_Visual->getDataDiagnosa();
         $tglAwal = htmlspecialchars($this->input->post('tglAwalSurDok', true));
         $tglAkhir = htmlspecialchars($this->input->post('tglAkhirSurDok', true));
-        $tgl = date("Y-m-d");
+        $tgl = date("Ymd");
         $idShare = htmlspecialchars($this->input->post('idShare', true));
         $trxId = $tgl . "-" . $idShare;
         // hitung jumlah hari untuk surat sakit start
@@ -755,6 +787,20 @@ class Home extends CI_Controller
             $this->load->view('template/header', $data);
             $this->load->view('home/pasien/dataBerobatLuar');
         } else {
+            $inputDiagnosa = array_column(json_decode($this->input->post('diagnosa')), 'value');
+            $pemisah = "-";
+            $diagnosa = [];
+            $hasil = "";
+            foreach ($inputDiagnosa as $inputString) {
+                $parts = explode($pemisah, $inputString); // $parts berisi nama diagnosa
+                if (count($parts) === 2) {
+                    $result = $parts[1];  // Bagian setelah tanda "-"
+                    $diagnosa[] = $result;
+                } else {
+                    $diagnosa[] = $inputString;
+                }
+                $hasil = implode(' + ', $diagnosa);
+            }
             $inputBerobatLuar = [
                 'trxId' => $trxId,
                 'idShare' => htmlspecialchars($this->input->post('idShare', true)),
@@ -767,7 +813,7 @@ class Home extends CI_Controller
                 'tglTerimaForm' => date("Y-m-d"),
                 'namaTempat' => htmlspecialchars($this->input->post('namaTempat', true)),
                 'namaDokter' => htmlspecialchars($this->input->post('namaDokter', true)),
-                'diagnosa' => htmlspecialchars(implode(' + ', array_column(json_decode($this->input->post('diagnosa')), 'value')), true),
+                'diagnosa' => $hasil,
                 'created_by' => htmlspecialchars($this->input->post('created_by', true)),
                 'created_at' => htmlspecialchars($this->input->post('created_at', true)),
             ];
@@ -1557,7 +1603,7 @@ class Home extends CI_Controller
                 'Data Racikan Obat Berhasil Di Simpan',
                 'success'
                 )</script>");
-                header('Location: ' . base_url() . 'home/inputDiagnosa/' . $trxId);
+                // header('Location: ' . base_url() . 'home/inputDiagnosa/' . $trxId);
             } else {
                 $this->session->set_flashdata('message', "<script>Swal.fire(
                     'Gagal',
@@ -1666,31 +1712,6 @@ class Home extends CI_Controller
         $this->load->view('home/laporan/dataLaporan');
     }
 
-
-    function generateExcel()
-    {
-        $data['login'] = $this->login;
-        $data['title'] = 'Data Laporan Pasien';
-        $data['laporanPasien'] = $this->dataLaporan;
-        $tanggal_start = $this->input->post('tanggal_start');
-        $tanggal_end = $this->input->post('tanggal_end');
-        $dataLaporan = $this->sortLaporan();
-
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (empty($dataLaporan)) {
-                $this->session->set_flashdata('message', "<script>Swal.fire(
-                    'Data Tidak Ditemukan',
-                    'Tidak Ada Data Laporan Pada Tanggal " . $tanggal_start . " Sampai " . $tanggal_end . "',
-                    'error'
-                    )</script>");
-                header('Location: ' . base_url() . 'home/viewLaporan');
-            } else {
-                $this->exportExcel($dataLaporan);
-            }
-        }
-        $this->dataLaporan($dataLaporan);
-    }
-
     function sortLaporan()
     {
         $tanggal_start = $this->input->post('tanggal_start');
@@ -1787,21 +1808,32 @@ class Home extends CI_Controller
         $data['login'] = $this->login;
         $laporan = $this->M_Visual->combinedDataLaporan();
     }
-
-    private function sortByDate()
-    {
-        $tanggalStart = $this->input->post('tanggal_start');
-        $tanggalEnd = $this->input->post('tanggal_end');
-
-        // Panggil Model Anda untuk melakukan sorting berdasarkan tanggal
-        $sortedData = $this->your_model_name->sortDataByDate($tanggalStart, $tanggalEnd);
-
-        // Buat tampilan data yang di-sort dan kirimkan ke tampilan
-        return $sortedData;
-    }
     // END Laporan
 
     // Generate File Start
+    function generateExcel()
+    {
+        $data['login'] = $this->login;
+        $data['title'] = 'Data Laporan Pasien';
+        $data['laporanPasien'] = $this->dataLaporan;
+        $tanggal_start = $this->input->post('tanggal_start');
+        $tanggal_end = $this->input->post('tanggal_end');
+        $dataLaporan = $this->sortLaporan();
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (empty($dataLaporan)) {
+                $this->session->set_flashdata('message', "<script>Swal.fire(
+                    'Data Tidak Ditemukan',
+                    'Tidak Ada Data Laporan Pada Tanggal " . $tanggal_start . " Sampai " . $tanggal_end . "',
+                    'error'
+                    )</script>");
+                header('Location: ' . base_url() . 'home/viewLaporan');
+            } else {
+                $this->exportExcel($dataLaporan);
+            }
+        }
+        $this->dataLaporan($dataLaporan);
+    }
     function exportExcel($therapyData)
     {
         $tanggal_start = $this->input->post('tanggal_start');
@@ -2030,6 +2062,138 @@ class Home extends CI_Controller
         $writer->save('php://output');
     }
 
+    public function exportBerobatLuar()
+    {
+        // Load model atau ambil data dari database sesuai kebutuhan
+        $tglAwal = htmlspecialchars($this->input->post('tanggal_start'), true);
+        $tglAkhir = htmlspecialchars($this->input->post('tanggal_end'), true);
+        $data = $this->M_Visual->getLaporanBerobatLuar($tglAwal, $tglAkhir);
+        if (empty($data)) {
+            $this->session->set_flashdata('message', "<script>Swal.fire(
+                    'Data Tidak Ditemukan',
+                    'Tidak Ada Data Laporan Pada Tanggal " . $tglAwal . " Sampai " . $tglAkhir . "',
+                    'error'
+                    )</script>");
+            header('Location: ' . base_url() . 'home/laporanBerobatLuar');
+        }
+        $tableHead = [
+            'font' => [
+                'color' => ['rgb' => 'FFFFFF'],
+                'bold' => true,
+                'size' => 12,
+            ],
+            'fill' => [
+                'fillType' => Fill::FILL_SOLID,
+                'color' => ['rgb' => 'EC8F5E'],
+            ],
+            'alignment' => [
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+                'vertical' => Alignment::VERTICAL_CENTER,
+            ],
+        ];
+        $tableBody = [
+            'font' => [
+                'color' => ['rgb' => '000000'],
+                'size' => 10,
+            ],
+            'alignment' => [
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+                'vertical' => Alignment::VERTICAL_CENTER,
+            ],
+        ];
+        // Load library PhpSpreadsheet
+        $spreadsheet = new Spreadsheet();
+
+        // Set nama sheet
+        $spreadsheet->getActiveSheet()->setTitle('Nama_Bulan');
+
+        // Set header kolom
+        $spreadsheet->getActiveSheet()->setCellValue('A4', 'NO');
+        $spreadsheet->getActiveSheet()->setCellValue('B4', 'TANGGAL TERIMA FORM');
+        $spreadsheet->getActiveSheet()->setCellValue('C4', 'NAMA');
+        $spreadsheet->getActiveSheet()->setCellValue('D4', 'ID SHARE');
+        $spreadsheet->getActiveSheet()->setCellValue('E4', 'DEPARTMENT');
+        $spreadsheet->getActiveSheet()->setCellValue('F4', 'TANGGAL PENGOBATAN');
+        $spreadsheet->getActiveSheet()->setCellValue('G4', 'NAMA TEMPAT');
+        $spreadsheet->getActiveSheet()->setCellValue('H4', 'NAMA DOKTER');
+        $spreadsheet->getActiveSheet()->setCellValue('I4', 'Diagnosa');
+        $spreadsheet->getActiveSheet()->setCellValue('J4', 'KETERANGAN SURAT SAKIT');
+        $spreadsheet->getActiveSheet()->setCellValue('J5', 'TANGGAL AWAL');
+        $spreadsheet->getActiveSheet()->setCellValue('K5', 'TANGGAL AKHIR');
+        $spreadsheet->getActiveSheet()->setCellValue('L4', 'JUMLAH IJIN');
+        $spreadsheet->getActiveSheet()->setCellValue('M4', 'KETERANGAN');
+        $spreadsheet->getActiveSheet()->setCellValue('N4', 'THERAPY 1');
+        $spreadsheet->getActiveSheet()->setCellValue('O4', 'THERAPY 2');
+        $spreadsheet->getActiveSheet()->setCellValue('P4', 'THERAPY 3');
+        $spreadsheet->getActiveSheet()->setCellValue('Q4', 'THERAPY 4');
+        $spreadsheet->getActiveSheet()->setCellValue('R4', 'THERAPY 5');
+        // style Header tabel
+        $spreadsheet->getActiveSheet()->getStyle('J5:K5')->applyFromArray($tableHead);
+        $spreadsheet->getActiveSheet()->getStyle('A4:R4')->applyFromArray($tableHead);
+
+        $spreadsheet->getActiveSheet()->mergeCells("A4:A5");
+        $spreadsheet->getActiveSheet()->mergeCells("B4:B5");
+        $spreadsheet->getActiveSheet()->mergeCells("C4:C5");
+        $spreadsheet->getActiveSheet()->mergeCells("D4:D5");
+        $spreadsheet->getActiveSheet()->mergeCells("E4:E5");
+        $spreadsheet->getActiveSheet()->mergeCells("F4:F5");
+        $spreadsheet->getActiveSheet()->mergeCells("G4:G5");
+        $spreadsheet->getActiveSheet()->mergeCells("H4:H5");
+        $spreadsheet->getActiveSheet()->mergeCells("I4:I5");
+        $spreadsheet->getActiveSheet()->mergeCells("L4:L5");
+        $spreadsheet->getActiveSheet()->mergeCells("M4:M5");
+        $spreadsheet->getActiveSheet()->mergeCells("N4:N5");
+        $spreadsheet->getActiveSheet()->mergeCells("O4:O5");
+        $spreadsheet->getActiveSheet()->mergeCells("P4:P5");
+        $spreadsheet->getActiveSheet()->mergeCells("Q4:Q5");
+        $spreadsheet->getActiveSheet()->mergeCells("R4:R5");
+
+        $spreadsheet->getActiveSheet()->mergeCells("J4:K4");
+
+        // Isi data
+        $row = 6;
+        $no = 1;
+        foreach ($data as $item) {
+            $spreadsheet->getActiveSheet()->setCellValue('A' . $row, $no++);
+            $spreadsheet->getActiveSheet()->setCellValue('B' . $row, $item->tglTerimaForm);
+            $spreadsheet->getActiveSheet()->setCellValue('C' . $row, $item->nama);
+            $spreadsheet->getActiveSheet()->setCellValue('D' . $row, $item->idShare);
+            $spreadsheet->getActiveSheet()->setCellValue('E' . $row, $item->posisi);
+            $spreadsheet->getActiveSheet()->setCellValue('F' . $row, $item->tglPengobatan);
+            $spreadsheet->getActiveSheet()->setCellValue('G' . $row, $item->namaTempat);
+            $spreadsheet->getActiveSheet()->setCellValue('H' . $row, $item->namaDokter);
+            $spreadsheet->getActiveSheet()->setCellValue('I' . $row, $item->diagnosa);
+            $spreadsheet->getActiveSheet()->setCellValue('J' . $row, $item->tglAwalSurDok);
+            $spreadsheet->getActiveSheet()->setCellValue('K' . $row, $item->tglAkhirSurDok);
+            $spreadsheet->getActiveSheet()->setCellValue('L' . $row, $item->jumlahHari);
+            $spreadsheet->getActiveSheet()->setCellValue('M' . $row, 'ISI');
+            $spreadsheet->getActiveSheet()->setCellValue('N' . $row, 'ISI');
+            $spreadsheet->getActiveSheet()->setCellValue('O' . $row, 'ISI');
+            $spreadsheet->getActiveSheet()->setCellValue('P' . $row, 'ISI');
+            $spreadsheet->getActiveSheet()->setCellValue('Q' . $row, 'ISI');
+            $spreadsheet->getActiveSheet()->setCellValue('R' . $row, 'ISI');
+
+            $row++;
+        }
+        foreach (range('A', 'R') as $column) {
+            $spreadsheet->getActiveSheet()->getColumnDimension($column)->setWidth(
+                strlen($spreadsheet->getActiveSheet()->getCell($column . '4')->getValue()) + 5
+            );
+        }
+        // Set format Excel
+        $spreadsheet->getActiveSheet()->getStyle('A4:R4')->getFont()->setBold(true);
+        $spreadsheet->getActiveSheet()->getStyle('A6:R' . ($row - 1))->getAlignment()->setWrapText(true);
+        $spreadsheet->getActiveSheet()->getStyle('A6:K' . ($row - 1))->applyFromArray($tableBody);
+
+        ob_end_clean();
+        // Simpan sebagai file Excel
+        $writer = new Xlsx($spreadsheet);
+        $filename = 'Data-Laporan-Berobat-Luar_' . $tglAwal . '_' . $tglAkhir . '.xlsx';
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header("Content-Disposition: attachment;filename=\"$filename\"");
+        $writer->save('php://output');
+    }
     // Generate File End
 
     //View Antrian Start
@@ -2039,10 +2203,25 @@ class Home extends CI_Controller
         $data['title'] = 'LIST PASIEN';
         $data['diagnosa'] = $this->M_Visual->getDataDiagnosa(); //query diagnosa untuk roleId DOKTER
         $data['queryPasienTbl'] = $this->M_Visual->getPasienTbl();
-        $data['top_diagnosa'] = $this->M_Visual->getTopDiagnosa();
 
         $this->load->view('template/header', $data);
         $this->load->view('home/dashboardAntrian');
+    }
+
+    public function getStatus($trxId)
+    {
+        // Assuming you have a model method to get status based on $trxId
+        $status = $this->M_Visual->getStatus($trxId);
+
+        // Return status as JSON
+        $this->output->set_content_type('application/json')->set_output(json_encode(['status' => $status]));
+    }
+
+    public function getAllDataPasien()
+    {
+        // Fetch entire table data
+        $data['queryPasienTbl'] = $this->M_Visual->antrianPasien();
+        $this->output->set_content_type('application/json')->set_output(json_encode($data));
     }
 
     //View Antrian End

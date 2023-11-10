@@ -73,23 +73,24 @@
                         <label for="consulType" class="form-label control-label">Consultation Type</label>
                         <select name="consulType" id="consulType" class="form-select">
                             <option value="">Pilih Jenis Konsultasi</option>
-                            <option value="UNCLASSIFIED">UNCLASSIFIED</option>
-                            <option value="WORK-RELATED">WORK-RELATED</option>
-                            <option value="NON WORK-RELATED">NON WORK-RELATED</option>
+                            <option value="INJURY">INJURY</option>
+                            <option value="ILLNESS">ILLNESS</option>
+                            <option value="INDUCTION VISIT">INDUCTION VISIT</option>
+
                         </select>
                     </div>
                     <div class="mb-2">
                         <label for="incidentType" class="form-label control-label">Incident Type</label>
                         <select name="incidentType" id="incidentType" class="form-select">
                             <option value="">Pilih Jenis Insiden</option>
-                            <option value="INJURY">INJURY</option>
-                            <option value="ILLNESS">ILLNESS</option>
-                            <option value="INDUCTION VISIT">INDUCTION VISIT</option>
+                            <option value="UNCLASSIFIED">UNCLASSIFIED</option>
+                            <option value="WORK-RELATED">WORK-RELATED</option>
+                            <option value="NON WORK-RELATED">NON WORK-RELATED</option>
                         </select>
                     </div>
                     <div class="mb-2">
                         <label for="keluhan" class="form-label control-label">Keluhan</label>
-                        <input type="text" name="keluhan" class="form-control" id="keluhan" autocomplete="off"></input>
+                        <input type="text" name="keluhan" class="form-control" id="keluhan" autocomplete="off" oninput="capitalizeFirstLetter('keluhan')"></input>
                     </div>
                     <label for="tensi" class="form-label control-label">Tensi Darah</label>
                     <div class="input-group mb-2">

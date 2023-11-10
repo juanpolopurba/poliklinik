@@ -1,11 +1,11 @@
-$(document).ready(function () {
-	$("#name")
-		.on("change", function () {
-			$(".container").hide();
-			$("#" + $(this).val()).fadeIn(700);
-		})
-		.change();
-});
+// $(document).ready(function () {
+// 	$("#name")
+// 		.on("change", function () {
+// 			$(".container").hide();
+// 			$("#" + $(this).val()).fadeIn(700);
+// 		})
+// 		.change();
+// });
 
 function ftambah() {
 	hasil.value = Number(angka1.value) + Number(hasil.value);
@@ -335,3 +335,16 @@ function submitResultEdit(e) {
 		}
 	});
 }
+
+// capitalize huruf inputan START
+function capitalizeFirstLetter(inputId) {
+	let inputElement = document.getElementById(inputId);
+	let inputValue = inputElement.value;
+
+	// Memastikan nilai tidak kosong sebelum mengubah huruf pertama
+	if (inputValue.length > 0) {
+		inputElement.value =
+			inputValue.charAt(0).toUpperCase() + inputValue.slice(1);
+	}
+}
+// capitalize huruf inputan END

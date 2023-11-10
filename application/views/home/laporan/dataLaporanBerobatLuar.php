@@ -29,30 +29,27 @@
         <div class="card mb-5">
             <div class="card-header row d-flex-inline align-items-center">
                 <div class="row row-col-3">
-                    <div class="col title-card">
-                        <h4>DATA PENGOBATAN</h4>
+                    <div class="col title-card d-flex align-items-center">
+                        <h2>DATA PENGOBATAN</h2>
                     </div>
                     <div class="col me-1">
-
                     </div>
-                    <div class="col text-end">
-                        <!-- <form action="<?= base_url('home/generateExcel'); ?>" method="POST" id="formExportRange">
+                    <div class="col-auto text-center">
+                        <form action="<?= base_url('home/exportBerobatLuar'); ?>" method="post" id="formExportRange">
                             <div class="row d-flex-inline align-items-center">
-                                <div class="col form-group my-1"> -->
-                        <!-- <label for="tanggal_start" class="form-label">Tanggal Awal:</label> -->
-                        <!-- <input type="date" id="tanggal_start" name="tanggal_start" class="form-control" placeholder="Tanggal Awal">
+                                <div class="col form-group my-1">
+                                    <input type="date" id="tanggal_start" name="tanggal_start" class="form-control" placeholder="Tanggal Awal">
                                     <span id="tanggal_start_error" class="text-danger"></span>
                                 </div>
-                                <div class="col form-group my-1"> -->
-                        <!-- <label for="tanggal_end" class="form-label">Tanggal Akhir:</label> -->
-                        <!-- <input type="date" id="tanggal_end" name="tanggal_end" class="form-control" placeholder="Tanggal Akhir">
+                                <div class="col form-group my-1">
+                                    <input type="date" id="tanggal_end" name="tanggal_end" class="form-control" placeholder="Tanggal Akhir">
                                     <span id="tanggal_end_error" class="text-danger"></span>
                                 </div>
                                 <div class="col form-group text-center d-flex justify-content-center align-items-center">
                                     <button type="submit" id="btnExport" class="btn btn-primary">Export To Excel</button>
                                 </div>
                             </div>
-                        </form> -->
+                        </form>
                     </div>
                 </div>
             </div>
@@ -71,7 +68,7 @@
                                 <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Diagnosa</th>
                                 <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Tanggal Pengobatan</th>
                                 <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Jumlah Ijin</th>
-                                <?php if ($login['roleId'] == 'SUPERUSER') : ?>
+                                <?php if ($login['roleId'] == 'SUPERUSER' || $login['roleId']) : ?>
                                     <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Aksi</th>
                                 <?php endif; ?>
                             </tr>
@@ -220,13 +217,13 @@
 
                 // Tampilkan pesan kesalahan kustom
                 if (tanggalStart === "") {
-                    tanggalStartError.textContent = "Tanggal Awal harus diisi.";
+                    tanggalStartError.textContent = "Tanggal Awal harus diisi !";
                 } else {
                     tanggalStartError.textContent = "";
                 }
 
                 if (tanggalEnd === "") {
-                    tanggalEndError.textContent = "Tanggal Akhir harus diisi.";
+                    tanggalEndError.textContent = "Tanggal Akhir harus diisi !";
                 } else {
                     tanggalEndError.textContent = "";
                 }
@@ -243,12 +240,6 @@
             dateFormat: "Y-m-d",
         });
         flatpickr("#tanggal_end", {
-            dateFormat: "Y-m-d",
-        });
-        flatpickr("#tanggal_sort_awal", {
-            dateFormat: "Y-m-d",
-        });
-        flatpickr("#tanggal_sort_akhir", {
             dateFormat: "Y-m-d",
         });
     </script>

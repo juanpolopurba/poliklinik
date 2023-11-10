@@ -7,7 +7,6 @@
                 <div class="col">
                     <span class="h2">Input Data Berobat Luar</span>
                 </div>
-
                 <div class="col text-end">
                     <span class="h5"><?= date("d-m-Y ~ h:i") ?></span>
                 </div>
@@ -186,6 +185,7 @@
         dateFormat: "Y-m-d", // Format tanggal yang diinginkan
     });
     flatpickr("#tglPengobatan", {
+        maxDate: "today",
         dateFormat: "Y-m-d", // Format tanggal yang diinginkan
     });
     flatpickr("#tglAwalSurDok", {
