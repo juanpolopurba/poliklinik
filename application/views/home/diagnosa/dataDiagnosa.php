@@ -1,4 +1,4 @@
-<div class="px-4 pb-5 container-fluid">
+<div class="px-4 container-fluid">
     <div class="py-0 d-inline">
         <div class="row mb-3 justify-content-center">
             <div class="col">
@@ -18,14 +18,14 @@
                                     <i class="fas fa-house-user"></i> Dashboard
                                 </button></a>
                         <?php endif; ?>
-                        <a href="<?= base_url('/home/dataDiagnosa') ?>" class="me-1"><button type="button" class="btn btn-primary tombolTambahData text-center fw-bold">
-                                <i class="fa fa-retweet"></i> Refresh
-                            </button></a>
                         <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') : ?>
-                            <a type="button" class="btn btn-success tombolTambahData text-center fw-bold mb-3" data-bs-toggle="modal" data-bs-target="#inputDiagnosa">
+                            <a type="button" class="btn btn-success tombolTambahData text-center fw-bold mb-3 me-1" data-bs-toggle="modal" data-bs-target="#inputDiagnosa">
                                 <i class='fas fa-plus-circle'></i> Input Data Diagnosa
                             </a>
                         <?php endif; ?>
+                        <a href="<?= base_url('/home/dataDiagnosa') ?>" class="me-1"><button type="button" class="btn btn-primary tombolTambahData text-center fw-bold">
+                                <i class="fa fa-retweet"></i> Refresh
+                            </button></a>
                     </div>
                 </div>
             </div>
@@ -49,7 +49,6 @@
             <?php
             $no = 1;
             foreach ($diagnosa as $diag) : ?>
-                <input type="hidden" name="idPasien" value="<?= $diag->IdDiagnosa; ?>">
                 <tr>
                     <td>
                         <?php echo $no++ ?>
@@ -60,12 +59,8 @@
                     </td>
                     <td>
                         <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') { ?>
-                            <!-- Button Triger Modal Edit Data obat Start-->
-                            <button type="button" class="btn btn-sm btn-secondary fw-bold mb-1" data-bs-toggle="modal" data-bs-target="#editDiagnosa<?= $diag->IdDiagnosa; ?>">
-                                <i class="fa fa-edit"></i> Ubah Data
-                            </button>
-                            <!-- Button Triger Modal Edit Data obat End-->
-                            <a class="btn btn-sm btn-danger fw-bold mb-1" onclick="deleteResult('<?= base_url('home/deleteDataObat/') ?><?= $diag->IdDiagnosa ?>');"><i class="fa fa-trash"></i> Hapus</a>
+                            <a href="<?= base_url('home/updateDataDiagnosa/' . $diag->IdDiagnosa); ?>" class="btn btn-sm btn-secondary fw-bold mb-1"><i class="fa fa-edit"></i> Ubah Data</a>
+                            <a class="btn btn-sm btn-danger fw-bold mb-1" onclick="deleteResult('<?= base_url('home/deleteDataDiagnosa/') ?><?= $diag->IdDiagnosa ?>');"><i class="fa fa-trash"></i> Hapus</a>
                         <?php } elseif ($login['roleId'] == 'DOKTER') { ?>
                             <!-- Button Triger Modal Data Pasien Start -->
                             <button type="button" class="btn btn-sm btn-info fw-bold mb-1" data-bs-toggle="modal" data-bs-target="#DataObatDokter-<?= $diag->IdDiagnosa; ?>">
@@ -77,71 +72,6 @@
                         <?php } ?>
                     </td>
                 </tr>
-                <!-- Static Backdrop Modal Data Diagnosa Obat Start -->
-                <div class="modal fade" id="DataObatDokter-<?= $diag->IdDiagnosa; ?>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-md">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <strong>
-                                    <h5 class="modal-title" id="staticBackdropLabel">Tambah Data Diagnosa | <?= date("Y-m-d H:i:s") ?></h5>
-                                </strong>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                                <form action="<?= base_url('home/inputDiagnosa'); ?>" method="post" id="formUser">
-                                    <div class="row mb-2">
-                                        <div class="mb-2">
-                                            <label for="KetDiagnosa" class="form-label control-label">Nama Diagnosa</label>
-                                            <textarea type="text" class="form-control" name="KetDiagnosa" id="KetDiagnosa" rows="3" readonly><?= $diag->KetDiagnosa; ?></textarea>
-                                            <input type="hidden" name="created_at" id="created_at" value="<?= date("Y-m-d H:i:s"); ?>">
-                                        </div>
-                                        <div class="mb-2">
-                                            <label for="created_by" class="form-label control-label">Petugas Input Data</label>
-                                            <input type="text" name="created_by" id="created_by" class="form-control" value="<?= $diag->created_by ?>" readonly>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                            <div class="modal-footer"><button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tutup</button>
-                                <button type="submit" class="btn btn-success fw-bold" onclick="submitResultUser(event);"><i class='fas fa-plus-circle'> </i> Tambah Data</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Static Backdrop Modal Data Diagnosa Obat End -->
-
-                <!-- Static Backdrop Modal Edit Data Diagnosa Start -->
-                <div class="modal fade" id="editDiagnosa<?= $diag->IdDiagnosa; ?>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-md">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <strong>
-                                    <h5 class="modal-title" id="staticBackdropLabel">Edit Data Diagnosa | <?= date("Y-m-d H:i:s") ?></h5>
-                                </strong>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                                <form action="<?= base_url('home/inputDiagnosa'); ?>" method="post" id="formUser">
-                                    <div class="row mb-2">
-                                        <div class="mb-2">
-                                            <label for="KetDiagnosa" class="form-label control-label">Nama Diagnosa</label>
-                                            <input type="text" class="form-control" name="KetDiagnosa" id="KetDiagnosa" value="<?= $diag->KetDiagnosa; ?>"></input>
-                                            <input type="hidden" name="created_at" id="created_at" value="<?= date("Y-m-d H:i:s"); ?>">
-                                        </div>
-                                        <div class="mb-2">
-                                            <label for="created_by" class="form-label control-label">Petugas Input Data</label>
-                                            <input type="text" name="created_by" id="created_by" class="form-control" value="<?= $diag->created_by ?>" readonly>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                            <div class="modal-footer"><button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tutup</button>
-                                <button type="submit" class="btn btn-success fw-bold" onclick="submitResultUser(event);"><i class='far fa-save'></i> Simpan Data</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Static Backdrop Modal Edit Data Obat End -->
             <?php endforeach;
             // foreach $diagnosa
             ?>
@@ -154,27 +84,37 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <strong>
-                        <h5 class="modal-title" id="staticBackdropLabel">Tambah Data Diagnosa | <?= date("Y-m-d H:i:s") ?></h5>
+                        <h5 class="modal-title" id="staticBackdropLabel">Tambah Data Diagnosa</h5>
                     </strong>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form action="<?= base_url('home/inputDiagnosa'); ?>" method="post" id="formUser">
+                    <form action="<?= base_url('home/inputDataDiagnosa'); ?>" method="post" id="formInputDiagnosa">
                         <div class="row mb-2">
                             <div class="mb-2">
                                 <label for="KetDiagnosa" class="form-label control-label">Nama Diagnosa</label>
-                                <input type="text" name="KetDiagnosa" id="KetDiagnosa" class="form-control">
+                                <input type="text" name="KetDiagnosa" id="KetDiagnosa" class="form-control" placeholder='Format : "Kode Diagnosa" - "Nama Diagnosa"'>
                                 <input type="hidden" name="created_at" id="created_at" value="<?= date("Y-m-d H:i:s"); ?>">
                             </div>
                             <div class="mb-2">
+                                <label for="kategori" class="form-label control-label">Kategori
+                                </label>
+                                <select class="form-select" name="kategori">
+                                    <option value="">Pilih Kategori Diagnosa</option>
+                                    <?php foreach ($kategori as $ktg) : ?>
+                                        <option value="<?= $ktg->kategori; ?>"><?= $ktg->kategori; ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="mb-2">
                                 <label for="created_by" class="form-label control-label">Petugas Input Data</label>
-                                <input type="text" name="created_by" id="created_by" class="form-control" value="<?= $diag->created_by ?>" readonly>
+                                <input type="text" name="created_by" id="created_by" class="form-control" value="<?= $login['nama'] ?>" readonly>
                             </div>
                         </div>
                     </form>
                 </div>
-                <div class="modal-footer"><button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tutup</button>
-                    <button type="submit" class="btn btn-success fw-bold" onclick="submitResultUser(event);"><i class='fas fa-plus-circle'> </i> Tambah Data</button>
+                <div class="modal-footer"><button type="button" class="btn btn-danger fw-bold" data-bs-dismiss="modal">Tutup</button>
+                    <button type="submit" class="btn btn-success fw-bold" onclick="submitResultDiagnosaInpt(event);"><i class='fas fa-plus-circle'> </i> Tambah Data</button>
                 </div>
             </div>
         </div>
@@ -192,6 +132,40 @@
             }, ],
         });
     });
+
+    function submitResultDiagnosaInpt(e) {
+        e.preventDefault();
+        Swal.fire({
+            title: "Apakah Anda Yakin?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#198754",
+            cancelButtonColor: "#DC3545",
+            confirmButtonText: "Ya, Simpan!",
+            cancelButtonText: "Batal",
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById("formInputDiagnosa").submit();
+            }
+        });
+    }
+
+    function submitResultDiagnosaEdt(e) {
+        e.preventDefault();
+        Swal.fire({
+            title: "Apakah Anda Yakin?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#198754",
+            cancelButtonColor: "#DC3545",
+            confirmButtonText: "Ya, Simpan!",
+            cancelButtonText: "Batal",
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById("formEditDiagnosa").submit();
+            }
+        });
+    }
 </script>
 </body>
 

@@ -6,8 +6,7 @@
         <div class="container">
             <div class="col-md mx-5">
                 <div class="text-center">
-                    <span class="h2">Input Data Obat | </span>
-                    <span class="h5"><?= date("d-m-Y | h:i:s") ?></span>
+                    <span class="h2">Input Data Obat </span>
                     <hr>
                 </div>
                 <div class="row ">
@@ -25,23 +24,12 @@
                                     <option value="KAPSUL">KAPSUL</option>
                                     <option value="SIRUP">SIRUP</option>
                                     <option value="SUNTIK">SUNTIK</option>
+                                    <option value="SALEP">SALEP</option>
                                 </select>
                             </div>
                         </div>
-                        <div class="mb-3">
-                            <label for="KeteranganObt" class="form-label control-label">Keterangan Obat</label>
-                            <input type="text" name="KeteranganObt" class="form-control" id="KeteranganObt" autocomplete="off">
-                        </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="mb-3">
-                            <label for="Stok" class="form-label control-label">Kuantitas</label>
-                            <input type="text" name="Stok" class="form-control" id="Stok" autocomplete="off">
-                        </div>
-                        <div class=" mb-3">
-                            <label for="Exp" class="form-label control-label">Tanggal Kadaluarsa</label>
-                            <input type="text" class="form-control" id="Exp" name="Exp">
-                        </div>
                         <div class=" mb-3">
                             <label for="created_at" class="form-label control-label">Tanggal Input Data</label>
                             <input type="text" class="form-control" id="created_at" name="created_at" value="<?= date("Y-m-d H:i:s"); ?>" readonly>

@@ -12,14 +12,14 @@
                         <a href="<?= base_url('home/dashboardUser') ?>" class="mx-1"><button type="button" class="btn btn-info tombolTambahData text-center fw-bold">
                                 <i class="fas fa-house-user"></i> Dashboard
                             </button></a>
+                        <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') : ?>
+                            <a type="button" class="btn btn-success tombolTambahData text-center fw-bold me-1 mb-3" data-bs-toggle="modal" data-bs-target="#inputDokter">
+                                <i class='fas fa-plus-circle'></i> Tambah Data
+                            </a>
+                        <?php endif; ?>
                         <a href="<?= base_url('/home/dataDokter') ?>" class="me-1"><button type="button" class="btn btn-primary tombolTambahData text-center fw-bold">
                                 <i class="fa fa-retweet"></i> Refresh
                             </button></a>
-                        <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') : ?>
-                            <a type="button" class="btn btn-success tombolTambahData text-center fw-bold mb-3" data-bs-toggle="modal" data-bs-target="#inputDokter">
-                                <i class='fas fa-plus-circle'></i> Input Data Dokter
-                            </a>
-                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -63,7 +63,7 @@
                                 <i class="fa fa-edit"></i> Ubah Data
                             </button>
                             <!-- Button Triger Modal Edit Data obat End-->
-                            <a class="btn btn-sm btn-danger fw-bold mb-1" onclick="deleteResult('<?= base_url('home/deleteDataObat/') ?><?= $dokter->id ?>');"><i class="fa fa-trash"></i> Hapus</a>
+                            <a class="btn btn-sm btn-danger fw-bold mb-1" onclick="deleteResult('<?= base_url('home/deleteDokter/') ?><?= $dokter->id ?>');"><i class="fa fa-trash"></i> Hapus</a>
                         </td>
                     <?php endif; ?>
                 </tr>
@@ -83,22 +83,23 @@
                                     <div class="row mb-2">
                                         <div class="mb-2">
                                             <label for="NIK" class="form-label control-label">NIK</label>
-                                            <input type="text" class="form-control" name="NIK" id="NIK" value="<?= $dokter->NIK; ?>"></input>
+                                            <input type="text" class="form-control" name="NIK" id="NIK" value="<?= $dokter->NIK; ?>" placeholder="Nomor Induk Kependudukan">
                                         </div>
                                         <div class="mb-2">
                                             <label for="nama" class="form-label control-label">Nama</label>
-                                            <input type="text" class="form-control" name="nama" id="nama" value="<?= $dokter->nama; ?>"></input>
+                                            <input type="text" class="form-control" name="nama" id="nama" value="<?= $dokter->nama; ?>" placeholder="Nama">
                                             <input type="hidden" name="created_at" id="created_at" value="<?= date("Y-m-d H:i:s"); ?>">
                                             <input type="hidden" name="created_by" id="created_by" value="<?= $login['nama']; ?>">
                                         </div>
                                         <div class="mb-2">
                                             <label for="ijinPraktek" class="form-label control-label">Nomor Surat Izin Praktek</label>
-                                            <input type="text" name="ijinPraktek" id="ijinPraktek" class="form-control" value="<?= $dokter->ijinPraktek ?>">
+                                            <input type="text" name="ijinPraktek" id="ijinPraktek" class="form-control" value="<?= $dokter->ijinPraktek ?>" placeholder="Nomor Surat Izin Prakter">
                                         </div>
                                     </div>
                                 </form>
                             </div>
-                            <div class="modal-footer"><button type="button" class="btn btn-danger fw-bold" data-bs-dismiss="modal">Tutup</button>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-danger fw-bold" data-bs-dismiss="modal">Tutup</button>
                                 <button type="submit" class="btn btn-success fw-bold" onclick="submitResultUsers(event);"><i class='far fa-save'></i> Simpan Data</button>
                             </div>
                         </div>
@@ -125,23 +126,24 @@
                         <div class="row mb-2">
                             <div class="mb-2">
                                 <label for="NIK" class="form-label control-label">NIK</label>
-                                <input type="text" name="NIK" id="NIK" class="form-control">
+                                <input type="text" name="NIK" id="NIK" class="form-control" placeholder="Nomor Induk Kependudukan">
                             </div>
                             <div class="mb-2">
                                 <label for="nama" class="form-label control-label">Nama</label>
-                                <input type="text" name="nama" id="nama" class="form-control">
+                                <input type="text" name="nama" id="nama" class="form-control" placeholder="Nama">
                                 <input type="hidden" name="created_at" id="created_at" value="<?= date("Y-m-d H:i:s"); ?>">
                             </div>
                             <div class="mb-2">
                                 <label for="ijinPraktek" class="form-label control-label">Nomor Surat Izin Praktek</label>
-                                <input type="text" name="ijinPraktek" id="ijinPraktek" class="form-control">
+                                <input type="text" name="ijinPraktek" id="ijinPraktek" class="form-control" placeholder="Nomor Surat Izin Prakter">
                                 <input type="hidden" name="created_by" id="created_by" class="form-control" value="<?= $login['nama'] ?>">
                             </div>
                         </div>
                     </form>
                 </div>
-                <div class="modal-footer"><button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tutup</button>
-                    <button type="submit" class="btn btn-success fw-bold" onclick="submitResultUser(event);"><i class='fas fa-plus-circle'> </i> Tambah Data</button>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger fw-bold" data-bs-dismiss="modal">Tutup</button>
+                    <button type="submit" class="btn btn-success fw-bold" onclick="submitResultUser(event);"><i class='fas fa-plus-circle'></i> Tambah Data</button>
                 </div>
             </div>
         </div>

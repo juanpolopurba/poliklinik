@@ -10,7 +10,7 @@ unset($_SESSION['trxId']);
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $title ?></title>
-    <link rel="icon" href="<?= base_url() . "assets/icon.png" ?>" type="image/gif">
+    <link rel="icon" href="<?= base_url() . "assets/img/E-CLINIC.png" ?>" type="image/gif">
 
     <!-- JS Jaitan -->
     <script src="<?= base_url('assets/js/script.js') ?>"></script>
@@ -26,12 +26,12 @@ unset($_SESSION['trxId']);
     <!-- Bootstrap -->
 
     <!-- css-table-12 template -->
-    <link rel="stylesheet" href="<?= base_url('/assets/css-table-12/css/owl.carousel.min.css') ?>">
+    <!-- <link rel="stylesheet" href="<?= base_url('/assets/css-table-12/css/owl.carousel.min.css') ?>"> -->
     <link rel="stylesheet" href="<?= base_url('/assets/css-table-12/css/stlye.css') ?>">
     <link rel="stylesheet" href="<?= base_url('/assets/css-table-12/fonts/icomoon/stlye.css') ?>">
     <script src="<?= base_url('/assets/css-table-12/js/main.js') ?>"></script>
     <script src="<?= base_url('/assets/css-table-12/js/popper.min.js') ?>"></script>
-    <script src="<?= base_url('/assets/css-table-12/js/owl.carousel.min.js') ?>"></script>
+    <!-- <script src="<?= base_url('/assets/css-table-12/js/owl.carousel.min.js') ?>"></script> -->
 
     <!-- css-table-12 template -->
 
@@ -68,7 +68,6 @@ unset($_SESSION['trxId']);
     <script src="<?= base_url('/assets/flatpickr/flatpickr.js') ?>"></script>
     <!-- End Flatpickr -->
 
-
 </head>
 
 <body>
@@ -78,7 +77,7 @@ unset($_SESSION['trxId']);
         <!-- Navbar Start -->
         <nav class="navbar navbar-expand-lg position-relative" style="background-color: #2A9D8F;">
             <div class="container-fluid">
-                <img src="<?= base_url('assets/img/Logo-Navbar.png'); ?>" alt="Logo" width="40" height="40" class="d-inline-block navbar-logo">
+                <img src="<?= base_url('assets/img/E-CLINIC.png'); ?>" alt="Logo" width="40" height="40" class="d-inline-block navbar-logo rounded">
                 <?php if ($login['roleId'] == 'DOKTER') : ?>
                     <a class="navbar-brand ms-2" href="<?= base_url('home/dashboardDokter'); ?>">
                         E-KLINIK
@@ -102,7 +101,7 @@ unset($_SESSION['trxId']);
                             <ul class="nav-item dropdown-menu">
                                 <?php if ($login['roleId'] == 'ADMIN') { ?>
                                     <!-- <li><a class="dropdown-item" href="<?= base_url('home/dataPasien'); ?>">Data Pasien</a></li> -->
-                                    <li><a class="dropdown-item" href="<?= base_url('home/viewLaporan'); ?>">Data Diagnosa</a></li>
+                                    <li><a class="dropdown-item" href="<?= base_url('home/dataLaporan'); ?>">Data Diagnosa</a></li>
                                     <li><a class="dropdown-item" href="<?= base_url('home/dataObat'); ?>">Data Obat</a></li>
                                 <?php } elseif ($login['roleId'] == 'SUPERUSER') { ?>
                                     <!-- <li><a class="dropdown-item" href=" <?= base_url('home/dataPasien'); ?>">Data Pasien</a></li> -->
@@ -116,20 +115,29 @@ unset($_SESSION['trxId']);
                                 <?php } ?>
                             </ul>
                         </li>
-                        <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') : ?>
-                            <li class="nav-item">
-                                <a class="nav-link" href="<?= base_url('home/viewLaporan'); ?>">Data Laporan E-Clinic</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="<?= base_url('home/laporanBerobatLuar'); ?>">Data Laporan Berobat Luar</a>
-                            </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Data Laporan
+                            </a>
+                            <ul class="nav-item dropdown-menu">
+                                <?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') : ?>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="<?= base_url('home/dataLaporan'); ?>">Data Laporan E-Clinic</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="<?= base_url('home/laporanBerobatLuar'); ?>">Data Laporan Berobat Luar</a>
+                                    </li>
+                                <?php elseif ($login['roleId'] == 'DOKTER') : ?>
+                                    <a class="nav-link" href="<?= base_url('home/dataLaporan'); ?>">Data Laporan E-Clinic</a>
+                                    <a class="nav-link" href="<?= base_url('home/laporanBerobatLuar'); ?>">Data Laporan Berobat Luar</a>
+                                <?php endif; ?>
+                            </ul>
+                        </li>
+                        <?php if ($login['roleId'] !== 'DOKTER') : ?>
                             <li class="nav-item">
                                 <a class="nav-link" href="<?= base_url('home/dashboardAntrian'); ?>">List Pasien</a>
                             </li>
-                        <?php elseif ($login['roleId'] == 'DOKTER') : ?>
-                            <a class="nav-link" href="<?= base_url('home/viewLaporan'); ?>">Data Laporan E-Clinic</a>
-                            <a class="nav-link" href="<?= base_url('home/laporanBerobatLuar'); ?>">Data Laporan Berobat Luar</a>
-                        <?php endif; ?>
+                        <?php endif ?>
                     </ul>
                     <div class="dropdown text-end">
                         <a href="#" class="d-block link-dark text-decoration-none dropdown" id="dropdownlogin" data-bs-toggle="dropdown" aria-expanded="false">
@@ -139,10 +147,7 @@ unset($_SESSION['trxId']);
                             <img src="<?= base_url('assets/img/user.png') ?>" alt="mdo" width="32" height="32" class="rounded-circle">
                         </a>
                         <ul class="dropdown-menu text-small" aria-labelledby="dropdownlogin">
-                            <li><a class="dropdown-item" href="#">Profile</a></li>
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
+
                             <li><a class="dropdown-item" href="<?= base_url('/auth/logout') ?>">Sign out</a></li>
                         </ul>
                     </div>

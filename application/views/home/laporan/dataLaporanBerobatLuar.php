@@ -34,23 +34,25 @@
                     </div>
                     <div class="col me-1">
                     </div>
-                    <div class="col-auto text-center">
-                        <form action="<?= base_url('home/exportBerobatLuar'); ?>" method="post" id="formExportRange">
-                            <div class="row d-flex-inline align-items-center">
-                                <div class="col form-group my-1">
-                                    <input type="date" id="tanggal_start" name="tanggal_start" class="form-control" placeholder="Tanggal Awal">
-                                    <span id="tanggal_start_error" class="text-danger"></span>
+                    <?php if ($login['roleId'] !== 'DOKTER') : ?>
+                        <div class="col-auto text-center">
+                            <form action="<?= base_url('home/exportBerobatLuar'); ?>" method="post" id="formExportRange">
+                                <div class="row d-flex-inline align-items-center">
+                                    <div class="col form-group my-1">
+                                        <input type="date" id="tanggal_start" name="tanggal_start" class="form-control" placeholder="Tanggal Awal">
+                                        <span id="tanggal_start_error" class="text-danger"></span>
+                                    </div>
+                                    <div class="col form-group my-1">
+                                        <input type="date" id="tanggal_end" name="tanggal_end" class="form-control" placeholder="Tanggal Akhir">
+                                        <span id="tanggal_end_error" class="text-danger"></span>
+                                    </div>
+                                    <div class="col form-group text-center d-flex justify-content-center align-items-center">
+                                        <button type="submit" id="btnExport" class="btn btn-primary">Export To Excel</button>
+                                    </div>
                                 </div>
-                                <div class="col form-group my-1">
-                                    <input type="date" id="tanggal_end" name="tanggal_end" class="form-control" placeholder="Tanggal Akhir">
-                                    <span id="tanggal_end_error" class="text-danger"></span>
-                                </div>
-                                <div class="col form-group text-center d-flex justify-content-center align-items-center">
-                                    <button type="submit" id="btnExport" class="btn btn-primary">Export To Excel</button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
+                            </form>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
             <div class="card-body">
@@ -68,7 +70,7 @@
                                 <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Diagnosa</th>
                                 <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Tanggal Pengobatan</th>
                                 <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Jumlah Ijin</th>
-                                <?php if ($login['roleId'] == 'SUPERUSER' || $login['roleId']) : ?>
+                                <?php if ($login['roleId'] == 'SUPERUSER') : ?>
                                     <th scope="col" class="no-sort text-center border border-dark bg-primary text-white align-middle">Aksi</th>
                                 <?php endif; ?>
                             </tr>
@@ -76,7 +78,7 @@
                         <tbody>
                             <?php $no = 1;
                             foreach ($berobatLuar as $pasien) :
-                                $id = $pasien->idShare; ?>
+                                $id = $pasien->trxId; ?>
                                 <tr>
                                     <td class="text-center"><?= $no++; ?></td>
                                     <td class="text-center"><?= $pasien->idShare; ?></td>
@@ -90,8 +92,9 @@
                                     <td class="text-center"><?= $pasien->jumlahHari; ?> Hari</td>
                                     <?php if ($login['roleId'] == 'SUPERUSER' || $login['roleId'] == 'ADMIN') : ?>
                                         <td class="col-w-2">
-                                            <button type="button" class="btn btn-sm btn-warning fw-bold mb-1" data-bs-toggle="modal" data-bs-target="#edit-<?= $pasien->idShare; ?>"><i class="far fa-edit"></i> Edit</button>
-                                            <a class="btn btn-sm btn-danger fw-bold mb-1" onclick="deleteResult('<?= base_url('home/pasienDelete/') ?><?= $pasien->id ?>');"><i class="fa fa-trash"></i> Hapus</a>
+                                            <a href="<?= base_url('home/updateDataBerobatLuar/' . $pasien->trxId); ?>" class="btn btn-sm btn-warning fw-bold mb-1"><i class="far fa-edit"></i> Edit</a>
+                                            <!-- <button type="button" class="btn btn-sm btn-warning fw-bold mb-1" data-bs-toggle="modal" data-bs-target="#edit-<?= $pasien->trxId; ?>"><i class="far fa-edit"></i> Edit</button> -->
+                                            <a class="btn btn-sm btn-danger fw-bold mb-1" onclick="deleteResult('<?= base_url('home/deleteBerobatLuar/') ?><?= $pasien->id ?>');"><i class="fa fa-trash"></i> Hapus</a>
                                         </td>
                                     <?php endif; ?>
                                 </tr>
@@ -118,26 +121,12 @@
                                                                 <input type="text" name="nama" id="nama" class="form-control" value="<?= $pasien->nama; ?>" readonly>
                                                             </div>
                                                             <div class="mb-2">
-                                                                <label for="department" class="form-label">DEPARTMENT</label>
-                                                                <input type="text" name="department" id="department" class="form-control" value="<?= $pasien->posisi; ?>" readonly>
+                                                                <label for="posisi" class="form-label">DEPARTMENT</label>
+                                                                <input type="text" name="posisi" id="posisi" class="form-control" value="<?= $pasien->posisi; ?>" readonly>
                                                             </div>
                                                             <div class="mb-2">
                                                                 <label for="tglTerima" class="form-label">TANGGAL TERIMA FORM</label>
                                                                 <input type="text" name="tglTerima" id="tglTerima" class="form-control" value="<?= $pasien->tglTerimaForm ?>" readonly>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col">
-                                                            <div class="mb-2">
-                                                                <label for="lokBerobat" class="form-label">TEMPAT BEROBAT</label>
-                                                                <input type="text" name="lokBerobat" id="lokBerobat" class="form-control" value="<?= $pasien->namaTempat; ?>">
-                                                            </div>
-                                                            <div class="mb-2">
-                                                                <label for="dokNama" class="form-label">NAMA DOKTER</label>
-                                                                <input type="text" name="dokNama" id="dokNama" class="form-control" value="<?= $pasien->namaDokter; ?>">
-                                                            </div>
-                                                            <div class="mb-2">
-                                                                <label for="diagnosa" class="form-label">DIAGNOSA</label>
-                                                                <input type="text" name="diagnosa" id="diagnosa" class="form-control" value="<?= $pasien->diagnosa; ?>">
                                                             </div>
                                                             <div class="mb-2">
                                                                 <label for="tglPengobatan" class="form-label">TANGGAL BEROBAT</label>
@@ -149,6 +138,34 @@
                                                                 <input type="text" name="tglAwal" id="tglAwal" class="form-control" value="<?= $pasien->tglAwalSurDok; ?>">
                                                                 <span class="input-group-text">TGL AKHIR</span>
                                                                 <input type="text" name="tglAkhir" id="tglAkhir" class="form-control" value="<?= $pasien->tglAkhirSurDok; ?>">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="mb-2">
+                                                                <label for="lokBerobat" class="form-label">TEMPAT BEROBAT</label>
+                                                                <input type="text" name="lokBerobat" id="lokBerobat" class="form-control" value="<?= $pasien->namaTempat; ?>">
+                                                            </div>
+                                                            <div class="mb-2">
+                                                                <?php
+                                                                $pecah = explode(' + ', $pasien->diagnosa);
+                                                                if (count($pecah) >= 2) {
+                                                                    $diagnosis = implode(', ', $pecah);
+                                                                }
+                                                                ?>
+                                                                <label for="dokNama" class="form-label">NAMA DOKTER</label>
+                                                                <input type="text" name="dokNama" id="dokNama" class="form-control" value="<?= $pasien->namaDokter; ?>">
+                                                            </div>
+                                                            <div class="mb-2">
+                                                                <label for="diagnosa" class="form-label">DIAGNOSA</label>
+                                                                <input type="text" name="diagnosa" id="diagnosa" class="form-control" value="<?= count($pecah) >= 2 ? $diagnosis : $pasien->diagnosa ?>" placeholder="Masukan Diagnosa">
+                                                            </div>
+                                                            <div class="mb-2">
+                                                                <label for="keterangan" class="form-label">Keterangan Berobat</label>
+                                                                <input type="text" name="keterangan" id="keterangan" class="form-control" value="<?= $pasien->keterangan ?>">
+                                                            </div>
+                                                            <div class="mb-2">
+                                                                <label for="therapi" class="form-label">Obat Yang Diberikan</label>
+                                                                <input type="text" name="therapi" id="therapi" class="form-control" value="<?= $pasien->obat ?>">
                                                             </div>
                                                         </div>
                                                     </div>
@@ -203,43 +220,20 @@
     </script>
     <!-- Validasi Form Expot Excel End -->
 
-    <!-- Validasi Form Sorting Data Start -->
-    <script>
-        document.getElementById("formSort").addEventListener("submit", function(event) {
-            const tanggalStart = document.getElementById("tanggal_sort_awal").value;
-            const tanggalEnd = document.getElementById("tanggal_sort_akhir").value;
-            const tanggalStartError = document.getElementById("tanggal_sortAwal_error");
-            const tanggalEndError = document.getElementById("tanggal_sortAkhir_error");
-
-            // Cek apakah kedua tanggal diisi
-            if (tanggalStart === "" || tanggalEnd === "") {
-                event.preventDefault(); // Hentikan pengiriman formulir
-
-                // Tampilkan pesan kesalahan kustom
-                if (tanggalStart === "") {
-                    tanggalStartError.textContent = "Tanggal Awal harus diisi !";
-                } else {
-                    tanggalStartError.textContent = "";
-                }
-
-                if (tanggalEnd === "") {
-                    tanggalEndError.textContent = "Tanggal Akhir harus diisi !";
-                } else {
-                    tanggalEndError.textContent = "";
-                }
-            } else {
-                // Bersihkan pesan kesalahan jika kedua tanggal diisi
-                tanggalStartError.textContent = "";
-                tanggalEndError.textContent = "";
-            }
-        });
-    </script>
-    <!-- Validasi Form Sorting Data End -->
     <script>
         flatpickr("#tanggal_start", {
             dateFormat: "Y-m-d",
         });
         flatpickr("#tanggal_end", {
+            dateFormat: "Y-m-d",
+        });
+        flatpickr("#tglAwal", {
+            dateFormat: "Y-m-d",
+        });
+        flatpickr("#tglAkhir", {
+            dateFormat: "Y-m-d",
+        });
+        flatpickr("#tglPengobatan", {
             dateFormat: "Y-m-d",
         });
     </script>

@@ -1,13 +1,13 @@
 <?php echo $this->session->flashdata('message') ?>
 <?php echo validation_errors(); ?>
-<div class="container py-5">
-    <form id="formUser" action="<?= base_url() . '/home/updateDataPasien' ?>" method="POST" enctype="multipart/form-data">
+<?php $id = $this->uri->segment(3); ?>
+<div class="container pt-3">
+    <form id="formUser" action="<?= base_url() . 'home/updateDataPasien/' . $id ?>" method="POST" enctype="multipart/form-data">
         <!-- Start Left Form -->
         <div class="container">
             <div class="col-md mx-5">
-                <div>
-                    <span class="h2">Edit Data Pasien | </span>
-                    <span class="h5"><?= date("d-m-Y - h:i") ?></span>
+                <div class="text-center">
+                    <span class="h2">Edit Data Pasien</span>
                     <hr>
                 </div>
                 <?php foreach ($pasienById as $pasien) : ?>
@@ -46,21 +46,21 @@
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label for="consulType" class="form-label control-label">Jenis Konsultasi</label>
+                                <label for="consulType" class="form-label control-label">Consultation Type</label>
                                 <select name="consulType" id="consulType" class="form-select">
                                     <option value="">Pilih Jenis Konsultasi</option>
-                                    <option value="UNCLASSIFIED" <?= ($pasien->consultationType == 'UNCLASSIFIED') ? 'selected' : ''; ?>>UNCLASSIFIED</option>
-                                    <option value="WORK-RELATED" <?= ($pasien->consultationType == 'WORK-RELATED') ? 'selected' : ''; ?>>WORK-RELATED</option>
-                                    <option value="NON WORK-RELATED" <?= ($pasien->consultationType == 'NON WORK-RELATED') ? 'selected' : ''; ?>>NON WORK-RELATED</option>
+                                    <option value="INJURY" <?= ($pasien->consultationType == 'INJURY') ? 'selected' : ''; ?>>INJURY</option>
+                                    <option value="ILLNESS" <?= ($pasien->consultationType == 'ILLNESS') ? 'selected' : ''; ?>>ILLNESS</option>
+                                    <option value="INDUCTION VISIT" <?= ($pasien->consultationType == 'INDUCTION VISIT') ? 'selected' : ''; ?>>INDUCTION VISIT</option>
                                 </select>
                             </div>
                             <div class="mb-3">
-                                <label for="incidentType" class="form-label control-label">Jenis Insiden</label>
+                                <label for="incidentType" class="form-label control-label">Incident Type</label>
                                 <select name="incidentType" id="incidentType" class="form-select">
                                     <option value="">Pilih Jenis Insiden</option>
-                                    <option value="INJURY" <?= ($pasien->incidentType == 'INJURY') ? 'selected' : ''; ?>>INJURY</option>
-                                    <option value="ILLNESS" <?= ($pasien->incidentType == 'ILLNESS') ? 'selected' : ''; ?>>ILLNESS</option>
-                                    <option value="INDUCTION VISIT" <?= ($pasien->incidentType == 'INDUCTION VISIT') ? 'selected' : ''; ?>>INDUCTION VISIT</option>
+                                    <option value="UNCLASSIFIED" <?= ($pasien->incidentType == 'UNCLASSIFIED') ? 'selected' : ''; ?>>UNCLASSIFIED</option>
+                                    <option value="WORK-RELATED" <?= ($pasien->incidentType == 'WORK-RELATED') ? 'selected' : ''; ?>>WORK-RELATED</option>
+                                    <option value="NON WORK-RELATED" <?= ($pasien->incidentType == 'NON WORK-RELATED') ? 'selected' : ''; ?>>NON WORK-RELATED</option>
                                 </select>
                             </div>
                             <div class="mb-3">

@@ -72,7 +72,8 @@
                         <td class="text-center"><?= $row->fotoKaryawan ?></td>
                     <?php endif; ?>
                     <td class="text-center">
-                        <button type="button" class="btn btn-sm btn-info fw-bold" data-bs-toggle="modal" data-bs-target="#dataKaryawan-<?= $row->id_share ?>"><i class="far fa-address-card"></i></button>
+                        <!-- <button type="button" class="btn btn-sm btn-info fw-bold" data-bs-toggle="modal" data-bs-target="#dataKaryawan-<?= $row->id_share ?>"><i class="far fa-address-card"></i></button> -->
+                        <a href="<?= base_url('/home/detailDataKaryawan/') ?><?= $row->id_share ?>" class="btn btn-sm btn-info fw-bold my-1"><i class="far fa-address-card"></i></a>
                         <a href="<?= base_url('/home/dataUserEditmpp/') ?><?= $row->id_share ?>" class="btn btn-sm btn-success fw-bold my-1"><i class="fas fa-edit"></i></a>
                         <button type="button" onclick="deleteResult('<?= base_url('home/deleteDataUsermpp/') ?><?= $row->id_share ?>');" class="btn btn-sm btn-danger fw-bold"><i class="fa fa-trash"></i></button>
                     </td>
@@ -145,75 +146,7 @@
             <?php endforeach; ?>
         </tbody>
     </table>
-
-    <!-- Modal Input Hasil Lab START-->
-    <div class="modal fade" id="modalInputHasilLab" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="staticBackdropLabel">INPUT HASIL PEMERIKSAAN LABORATORIUM</h1>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <form action="<?= base_url('home/inputHasilLab/' . $id); ?>" method="post">
-                        <div class="col mb-3">
-                            <label for="ketHasilLab" class="form-label control-label">Keterangan Hasil Laboratorium</label>
-                            <input type="text" name="ketHasilLab" id="ketHasilLab" class="form-control" placeholder="Keterangan Hasil Pemeriksaan Laboratorium">
-                        </div>
-                        <div class="col mb-3">
-                            <label for="foto" class="form-label control-label">Foto Karyawan</label>
-                            <input type="file" class="form-control" name="fotoKaryawan" id="fotoKaryawan" accept="image/*">
-                        </div>
-                        <div class="col mb-3">
-                            <label for="imagePreview" class="form-label control-label">Preview Foto</label>
-                            <img id="imagePreview" src="#" class="form-control" alt="Preview Gambar" style="max-width: 200px; max-height: 200px;">
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary">Understood</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Modal Input Hasil Lab END-->
 </div>
-
-<script>
-    $(document).ready(function() {
-        // Ketika Modal 2 ditutup
-        $('#modalInputHasilLab').on('hidden.bs.modal', function() {
-            // Tampilkan kembali Modal 1
-            $('#dataKaryawan-<?= $id; ?>').modal('show');
-        });
-
-        // Saat formulir di Modal 2 disubmit
-        $('#modalInputHasilLab form').submit(function(e) {
-            e.preventDefault(); // Mencegah pengiriman formulir standar
-
-            // Mengambil data formulir
-            var formData = $(this).serialize();
-
-            // Lakukan logika pengiriman formulir menggunakan AJAX
-            $.ajax({
-                type: 'POST',
-                url: '<?php echo site_url('modal/processForm'); ?>', // URL untuk pengiriman formulir
-                data: formData,
-                success: function(response) {
-                    // Proses respons dari pengiriman formulir di sini (jika diperlukan)
-
-                    // Tutup Modal 2
-                    $('#modalInputHasilLab').modal('hide');
-                },
-                error: function(err) {
-                    // Penanganan kesalahan jika ada
-                    console.error(err);
-                }
-            });
-        });
-    });
-</script>
 
 <script>
     function previewImage(input) {

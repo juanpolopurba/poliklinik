@@ -248,7 +248,7 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <form action="<?= base_url('home/inputSuratRujuk/' . $trxId); ?>" method="post" autocomplete="off" id="formSuratRujuk">
+                        <form action="<?= base_url('home/inputSuratRujuk/' . $trxId); ?>" method="post" autocomplete="off" id="formSuratRujuk" target="_self">
                             <?php foreach ($queryPasienTrx as $surat) : ?>
                                 <!-- Form Surat Rujuk Start -->
                                 <div class="row">
@@ -288,11 +288,11 @@
                                         </div>
                                         <div class="mb-3">
                                             <label for="diagnosis" class="form-label control-label">Diagnosis</label>
-                                            <input type="text" name="diagnosis" class="form-control" id="diagnosis" placeholder="Diagnosis">
+                                            <input type="text" name="diagnosis" class="form-control" id="diagnosis" placeholder="Diagnosis" required>
                                         </div>
                                         <div class="mb-3">
                                             <label for="pemeriksaan" class="form-label control-label">Permintaan Pemeriksaan</label>
-                                            <input type="text" name="pemeriksaan" class="form-control" id="pemeriksaan" placeholder="Harap tidak menggunakan tanda '+' dalam inputan">
+                                            <input type="text" name="pemeriksaan" class="form-control" id="pemeriksaan" placeholder="Harap tidak menggunakan tanda '+' dalam inputan" required>
                                         </div>
                                     </div>
                                 </div>
@@ -408,6 +408,38 @@
     });
 </script>
 <script>
+    // Fungsi untuk menyimpan nilai input formUser ke sessionStorage
+    function saveFormUserValues() {
+        const formUser = document.getElementById('formUser');
+        for (let i = 0; i < formUser.elements.length; i++) {
+            const element = formUser.elements[i];
+            if (element.type !== 'button' && element.type !== 'submit') {
+                sessionStorage.setItem(element.name, element.value);
+            }
+        }
+    }
+
+    // Fungsi untuk mengembalikan nilai input formUser dari sessionStorage
+    function restoreFormUserValues() {
+        const formUser = document.getElementById('formUser');
+        for (let i = 0; i < formUser.elements.length; i++) {
+            const element = formUser.elements[i];
+            if (element.name in sessionStorage) {
+                element.value = sessionStorage.getItem(element.name);
+            }
+        }
+    }
+
+    // Panggil fungsi restoreFormUserValues saat halaman dimuat
+    window.onload = restoreFormUserValues;
+
+    // Menangani submit form
+    document.getElementById('formUser').addEventListener('submit', function() {
+        // Panggil fungsi saveFormUserValues sebelum form disubmit
+        saveFormUserValues();
+    });
+</script>
+<script>
     // Start Multitag Data Diagnosa 
     var input = document.querySelector('input[id=diagnosa')
     var tagify = new Tagify(input, {
@@ -461,6 +493,7 @@
     })
     // Multitag Racikan Obat End
 </script>
+
 <!-- Auto Tambah Box Input Start  -->
 <script>
     var inputCountObt = 1;

@@ -1,9 +1,5 @@
 <?php
-unset($_SESSION['trxId']);
-
-
-?>
-<?php if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') : ?>
+if ($login['roleId'] == 'ADMIN' || $login['roleId'] == 'SUPERUSER') : ?>
     <!DOCTYPE html>
     <html lang="en">
 
@@ -52,13 +48,13 @@ unset($_SESSION['trxId']);
                 <h1 class="fw-bold"><?= $title ?></h1>
             </div>
             <?php foreach ($getDataUserById as $row) : ?>
-                <form id="formUser" action="<?= base_url() . 'home/dataUserEditAction' ?>" method="post" enctype="multipart/form-data">
+                <form id="formUser" action="<?= base_url() . 'home/dataUserEditAction' ?>" method="post" enctype="multipart/form-data" autocomplete="off">
                     <div class="container-md">
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="mb-3">
                                     <label for="plant_id" class="form-label">Plant ID</label>
-                                    <select class="form-select" name="plant_id" id="plant_id">
+                                    <select class="form-select" name="plant_id" id="plant_id" disabled>
                                         <option <?= $row->plant_id == 'CITEUREUP' ? 'selected' : 'disabled' ?> value="CITEUREUP">
                                             CITEUREUP
                                         </option>
@@ -94,17 +90,11 @@ unset($_SESSION['trxId']);
                                             <i class="fas fa-eye-slash d-none" id="hide_eye"></i></button>
                                     </div>
                                 </div>
-
-
-                                <div class="mb-3">
-                                    <label for="department" class="form-label">Department</label>
-                                    <input <?= $login['username'] == $row->username ? 'disabled' : '' ?> type="text" class="form-control" name="department" id="department" value="<?= $row->department ?>">
-                                </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
                                     <label for="roleId" class="form-label">ROLE ID</label>
-                                    <select class="form-select" name="roleId" id="roleId">
+                                    <select class="form-select" name="roleId" id="roleId" disabled>
                                         <option <?= $row->roleId == 'DOKTER' ? 'selected' : '' ?> value="DOKTER">
                                             DOKTER
                                         </option>
@@ -124,7 +114,7 @@ unset($_SESSION['trxId']);
                                 </div>
                                 <div class="mb-3">
                                     <label for="is_active" class="form-label">Status</label>
-                                    <select class="form-select" name="is_active" id="is_active">
+                                    <select class="form-select" name="is_active" id="is_active" disabled>
                                         <option <?= $row->is_active == '1' ? 'selected' : '' ?> value="1">Aktif</option>
                                         <option <?= $row->is_active == '0' ? 'selected' : '' ?> value="0">Nonaktif</option>
 

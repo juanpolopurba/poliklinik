@@ -19,7 +19,7 @@
                                         </a>
                                     <?php endif; ?>
                                 <?php else : ?>
-                                    <a href="<?= base_url('/home/viewLaporan') ?>"><button type="button" class="btn btn-danger tombolTambahData text-center fw-bold">
+                                    <a href="<?= base_url('/home/dataLaporan') ?>"><button type="button" class="btn btn-danger tombolTambahData text-center fw-bold">
                                             <i class="fas fa-chevron-left"></i> Halaman Laporan</button>
                                     </a>
                                 <?php endif; ?>
@@ -83,7 +83,7 @@
 </div>
 
 <script>
-    // Start DataTables Detail
+    // Start DataTables Rekam Medis
     $(document).ready(function() {
         $("#tbl_Rm").DataTable({
             order: [],
@@ -93,7 +93,7 @@
             }, ],
         });
     });
-    // End DataTables Detail
+    // End DataTables Rekam Medis
 </script>
 
 </body>

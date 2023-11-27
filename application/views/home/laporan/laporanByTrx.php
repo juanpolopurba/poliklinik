@@ -3,10 +3,18 @@
         <div class="row mb-3">
             <div class="col">
                 <div class="button mt-2">
-                    <?php if ($login['roleId'] !== 'DOKTER') : ?>
-                        <a href="<?= base_url('/home/viewLaporan') ?>"><button type="button" class="btn btn-danger tombolTambahData text-center fw-bold">
-                                <i class="fas fa-chevron-left"></i> Halaman Laporan</button>
-                        </a>
+                    <?php if ($login['roleId'] !== 'DOKTER') :
+                        $idShare = explode('-', $this->uri->segment(3));
+                    ?>
+                        <?php if ($this->uri->segment(4) == 'frm-dtkry') : ?>
+                            <a href="<?= base_url('/home/detailDataKaryawan/' . $idShare[2]) ?>"><button type="button" class="btn btn-danger tombolTambahData text-center fw-bold">
+                                    <i class="fas fa-chevron-left"></i> Halaman Data Karyawan</button>
+                            </a>
+                        <?php else : ?>
+                            <a href="<?= base_url('/home/dataLaporan') ?>"><button type="button" class="btn btn-danger tombolTambahData text-center fw-bold">
+                                    <i class="fas fa-chevron-left"></i> Halaman Laporan</button>
+                            </a>
+                        <?php endif; ?>
                     <?php else : ?>
                         <?php if (isset($backToInputPasien)) : ?>
                             <a href="<?= base_url('/home/inputDiagnosa/' . $backToInputPasien) ?>"><button type="button" class="btn btn-danger tombolTambahData text-center fw-bold">
@@ -38,15 +46,15 @@
                 $nama = $pasien->nama;
                 $tglBerobat = $pasien->tglRegis;
             ?>
-                <div class="col-sm-auto col-lg-7 mx-1 px-0 mb-1">
+                <div class="col-sm-auto col-lg-7 mx-1 px-0 pb-0 mb-1">
                     <div class="card border border-success">
-                        <div class="card-header bg-secondary fw-bold text-center border border-success">
-                            DATA PASIEN POLIKLINIK - <?= $pasien->nama; ?> (<?= $pasien->ketBerobat !== 'Karyawan' ? '$pasien->ketBerobat' : 'CLIENT'; ?>)
+                        <div class="card-header bg-secondary fw-bold text-center border border-success text-white">
+                            DETAIL LAPORAN PASIEN POLIKLINIK
                         </div>
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-4" id="colFotoKaryawan">
-                                    <img src="<?= base_url('foto-karyawan/') . $fotoKaryawan; ?>" style="width: 100%; height: 100%;" alt="Foto Pasien">
+                                    <img src="<?= base_url('foto-karyawan/') . $fotoKaryawan; ?>" style="width: 250px; height: 280px;" alt="Foto Pasien">
                                 </div>
                                 <div class="col-8">
                                     <div class="table-responsive">
@@ -83,13 +91,17 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="card-header text-center bg-secondary border border-success">
+                        <div class="card-header text-center bg-secondary border border-success text-white">
                             <b>KETERANGAN PENGOBATAN</b>
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
                                 <table class="table custom-table table-hover">
                                     <?php foreach ($diagnosaByTrx as $diag) : ?>
+                                        <tr>
+                                            <td>TANGGAL PENGOBATAN</td>
+                                            <td class="text-end"><?= $pasien->tglRegis ?></td>
+                                        </tr>
                                         <tr>
                                             <td>KETERANGAN PASIEN</td>
                                             <td class="text-end"><?= $pasien->ketBerobat ?></td>
@@ -136,7 +148,7 @@
                 </div>
                 <div class="col-sm-auto col-lg-4 mx-1 px-0 mb-2">
                     <div class="card mb-1 border border-success">
-                        <div class="card-header fw-bold bg-secondary text-center border-success">
+                        <div class="card-header fw-bold bg-secondary text-center border-success text-white">
                             DATA DIAGNOSA
                         </div>
                         <div class="card-body">
@@ -175,7 +187,7 @@
                         </div>
                     </div>
                     <div class="card mb-3 border border-success">
-                        <div class="card-header fw-bold border-success text-center bg-secondary">
+                        <div class="card-header fw-bold border-success text-center bg-secondary text-white">
                             DATA RESEP OBAT
                         </div>
                         <div class="card-body">
@@ -269,6 +281,7 @@
                 </div>
                 <div class=" modal-footer">
                     <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Tutup</button>
+                    <a href="<?= base_url('Pdfgenerator/generateSuratSakit/' . $surat->trxId) ?>" class="btn btn-primary fw-bold" target="_blank">Cetak <i class="fas fa-print"></i></a>
                 </div>
                 </form>
             </div>
@@ -328,7 +341,8 @@
                         <?php endforeach; ?>
                 </div>
                 <div class=" modal-footer">
-                    <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-danger fw-bold" data-bs-dismiss="modal">Tutup</button>
+                    <a href="<?= base_url('Pdfgenerator/generateSuratRujuk/' . $surat->trxId) ?>" class="btn btn-primary fw-bold" target="_blank">Cetak <i class="fas fa-print"></i></a>
                 </div>
                 </form>
             </div>

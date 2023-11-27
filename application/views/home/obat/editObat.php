@@ -6,9 +6,8 @@
             <!-- Start Left Form -->
             <div class="container">
                 <div class="col-md mx-5">
-                    <div>
-                        <span class="h2">Edit Data Obat | </span>
-                        <span class="h5"><?= date("d-m-Y | h:i:s") ?></span>
+                    <div class="text-center">
+                        <span class="h2">Edit Data Obat </span>
                         <hr>
                     </div>
                     <div class="row">
@@ -22,29 +21,24 @@
                                 <label for="JenisObt" class="form-label control-label">Jenis Obat</label>
                                 <div class="mb-3">
                                     <select class="form-select" name="JenisObt">
-                                        <option value="">Pilih Role</option>
+                                        <option value="">Pilih Jenis Obat</option>
                                         <option value="TABLET" <?= $obat->JenisObt == 'TABLET' ? 'selected' : '' ?>>TABLET</option>
                                         <option value="KAPSUL" <?= $obat->JenisObt == 'KAPSUL' ? 'selected' : '' ?>>KAPSUL</option>
                                         <option value="SIRUP" <?= $obat->JenisObt == 'SIRUP' ? 'selected' : '' ?>>SIRUP</option>
                                         <option value="SUNTIK" <?= $obat->JenisObt == 'SUNTIK' ? 'selected' : '' ?>>SUNTIK</option>
+                                        <option value="SALEP" <?= $obat->JenisObt == 'SALEP' ? 'selected' : '' ?>>SALEP</option>
+                                        <option value="RACIKAN" <?= $obat->JenisObt == 'RACIKAN' ? 'selected' : '' ?>>RACIKAN</option>
                                     </select>
                                 </div>
                             </div>
-                            <div class=" mb-3">
-                                <label for="Exp" class="form-label control-label">Tanggal Kadaluarsa</label>
-                                <input type="text" class="form-control" id="Exp" name="Exp" value="<?= $obat->Exp; ?>">
-                                <input type="hidden" name="update_at" value="<?= date("Y-m-d H:i:s"); ?>">
-                            </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="Stok" class="form-label control-label">Stok Obat</label>
-                                <input type="text" name="Stok" class="form-control" id="Stok" autocomplete="off" value="<?= $obat->Stok; ?>">
-                            </div>
-                            <div class="mb-3">
-                                <label for="KeteranganObt" class="form-label control-label">Keterangan Obat</label>
-                                <input type="text" name="KeteranganObt" class="form-control" id="KeteranganObt" autocomplete="off" value="<?= $obat->KeteranganObt; ?>">
-                            </div>
+                            <?php if (!empty($obat->KeteranganObt)) : ?>
+                                <div class="mb-3">
+                                    <label for="KeteranganObt" class="form-label control-label">Keterangan Obat</label>
+                                    <input type="text" name="KeteranganObt" class="form-control" id="KeteranganObt" autocomplete="off" value="<?= $obat->KeteranganObt; ?>">
+                                </div>
+                            <?php endif; ?>
                             <div class=" mb-3">
                                 <label for="created_by" class="form-label control-label">Petugas Input Data</label>
                                 <input type="text" class="form-control" id="created_by" name="created_by" value="<?= $obat->created_by ?>" readonly>

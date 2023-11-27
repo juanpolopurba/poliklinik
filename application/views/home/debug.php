@@ -2,6 +2,7 @@
 <html>
 
 <body>
+    <?php print_r($idDiagnosa); ?>
     <form method="post"> <!-- Tambahkan form element dengan method POST -->
         <input type="text" list="data" name="Diagnosa[]">
         <datalist id="data">

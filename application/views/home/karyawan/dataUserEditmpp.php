@@ -3,14 +3,13 @@
 <div class="container-sm mt-3">
     <div class="text-center mb-5">
         <h1 class="fw-bold"><?= $title ?></h1>
-        <h5><?= date("Y-m-d H:i:s"); ?></h5>
     </div>
     <?php foreach ($getDataUserById as $user) : ?>
         <form id="formUser" action="<?= base_url() . 'home/userEditmppAksi/' . $user->id_share ?>" method="post" enctype="multipart/form-data">
             <div class="container-md">
                 <div class="row">
                     <div class="col-md-2 d-flex justify-content-center border border-dark">
-                        <img id="imagePreview" class="mx-1 my-1 " src="<?= base_url('foto-karyawan/') . $user->fotoKaryawan; ?>" width="100%" alt="Foto Karyawan">
+                        <img id="imagePreview" class="mx-1 my-1 " src="<?= base_url('foto-karyawan/') . $user->fotoKaryawan; ?>" width="110%" alt=" Foto Karyawan">
                     </div>
                     <div class="col-md-5">
                         <div class="mb-3">
@@ -28,8 +27,8 @@
                         </div>
                         <div class="form-group mb-3">
                             <label for="fotoKaryawan" class="form-label control-label">Ubah Foto Via File</label>
-                            <input type="file" name="fotoKaryawan" class="form-control mb-1" id="fotoKaryawan">
-                            <small>(Kosongkan Jika Tidak Mengubah Foto Karyawan)</small><br>
+                            <input type="file" name="fotoKaryawan" class="form-control mb-1" id="fotoKaryawan" accept=".jpg, .jpeg, .png">
+                            <small>(Kosongkan Jika Tidak Mengubah Foto Karyawan & Maksimal File Foto 5MB)</small><br>
                             <!-- <button type="button" class="btn btn-sm btn-primary fw-bold mt-1 mb-1" data-bs-toggle="modal" data-bs-target="#DataObatDokter">Ambil Foto Via Camera</button> -->
                         </div>
                     </div>

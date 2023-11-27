@@ -6,7 +6,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
-    <link rel="icon" href="<?= base_url() . "assets/icon.png" ?>" type="image/gif">
+    <link rel="icon" href="<?= base_url() . "assets/img/E-CLINIC.png" ?>" type="image/gif">
 
     <!-- Start DataTables -->
     <link rel="stylesheet" href="<?= base_url('/assets/datatables/css/jquery.dataTables.min.css') ?>">
@@ -29,16 +29,16 @@
     <!-- End sweetalert -->
 
     <!-- Bootstrap -->
-    <link rel="stylesheet" href="<?= base_url('/assets/bootstrap-5.2.3/css/bootstrap.min.css') ?>">
-    <script src="<?= base_url('/assets/bootstrap-5.2.3/js/bootstrap.bundle.min.js') ?>"></script>
+    <link rel="stylesheet" href="<?= base_url('assets/bootstrap-5.2.3/css/bootstrap.min.css') ?>">
+    <script src="<?= base_url('assets/bootstrap-5.2.3/js/bootstrap.bundle.min.js') ?>"></script>
     <!-- Bootstrap -->
 
     <!-- Start FontAwesome -->
-    <link rel="stylesheet" href="<?= base_url('/assets/fontawesome-v4/css/all.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/fontawesome-v4/css/all.min.css') ?>">
     <!-- End FontAwesome -->
 
     <!-- CSS Login -->
-    <link rel="stylesheet" href="<?= base_url('/assets/css/login.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/login.css') ?>">
     <!-- CSS Login-->
 </head>
 
@@ -47,7 +47,7 @@
         <form class="user" method="post" action="<?= base_url('auth'); ?>">
             <?php echo $this->session->flashdata('message') ?>
             <?php echo validation_errors(); ?>
-            <img class="mb-4" src="<?= base_url('/assets/img/') ?>logo.png" class="rounded img-fluid img-thumbnail" alt="" width="150" height="150">
+            <img class="mb-4 rounded-circle" src="<?= base_url('/assets/img/') ?>E-CLINIC.png" alt="" width="200" height="200">
 
             <div class="form-floating">
                 <input type="text" class="use-keyboard-input form-control" id="floatingInput" name="username" placeholder="Username" autocomplete="off">
@@ -56,11 +56,7 @@
             <div class="form-floating">
                 <input type="password" class="use-keyboard-input form-control" id="floatingPassword" name="password" placeholder="Password">
                 <label for="floatingPassword"><i class="fa fa-unlock-alt"></i> Password</label>
-
             </div>
-
-
-
             <button type="submit" class="w-100 btn btn-lg btn-primary mt-2 fw-bold" type="submit"><i class="fa fa-sign-in-alt"></i> Masuk</button>
             <p class="mt-5 mb-3 text-muted">&copy; <?= date('Y') ?></p>
         </form>

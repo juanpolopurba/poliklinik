@@ -11,8 +11,8 @@
                         </div>
 
                         <div class="card-footer d-flex justify-content-center bg-white">
-                            <a href="<?= base_url('home/dashboardUser') ?>" class="me-1"><button type="button" class="btn btn-danger tombolTambahData text-center fw-bold">
-                                    <i class="fa fa-arrow-alt-circle-left"></i> Kembali
+                            <a href="<?= base_url('home/dashboardUser') ?>" class="mx-1"><button type="button" class="btn btn-info tombolTambahData text-center fw-bold">
+                                    <i class="fas fa-house-user"></i> Dashboard
                                 </button></a>
                             <button type="button" class="btn btn-success tombolTambahData text-center fw-bold" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
                                 <i class='fas fa-plus-circle'></i> Tambah Data
@@ -34,15 +34,14 @@
         <table class="table-hover table table-bordered text-center boder border-dark" id="tbl_user">
             <thead>
                 <tr>
-                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">No</th>
-                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Status</th>
+                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">NO</th>
+                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">STATUS</th>
                     <th class="no-sort bg-primary text-white text-center align-middle border border-dark">ID SHARE</th>
-                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Nama</th>
-                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Username</th>
-                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Department</th>
-                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Posisi</th>
-                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Role</th>
-                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Aksi</th>
+                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">NAMA</th>
+                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">USERNAME</th>
+                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">DEPARTMENT</th>
+                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">ROLE</th>
+                    <th class="no-sort bg-primary text-white text-center align-middle border border-dark">AKSI</th>
                 </tr>
             </thead>
             <tbody>
@@ -59,10 +58,8 @@
                             <td class="text-center"><?= $row->idShare ?></td>
                             <td class="text-center"><?= $row->nama ?></td>
                             <td class="text-center"><?= $row->username ?></td>
-                            <td class="text-center"><?= $row->department ?></td>
                             <td class="text-center"><?= $row->posisi ?></td>
                             <td class="text-center"><?= $row->roleId ?></td>
-
 
                             <td class="text-center">
                                 <?php if ($login['username'] == $row->username) : ?>
@@ -98,9 +95,8 @@
                         <div class="row">
                             <!-- Start Left Form -->
                             <div class="col-md mx-5">
-                                <div>
-                                    <span class="h2">Tambah Data Petugas | </span>
-                                    <span class="h5"><?= date("d-m-Y,h:i:s") ?></span>
+                                <div class="text-center">
+                                    <span class="h2">Tambah Data Petugas</span>
                                     <hr>
                                 </div>
                                 <div class="row">
@@ -144,10 +140,6 @@
                                         <div class="mb-3">
                                             <label for="posisi" class="form-label control-label">Posisi</label>
                                             <input type="text" name="posisi" class="form-control" id="posisi" autocomplete="off">
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="department" class="form-label control-label">Departemen</label>
-                                            <input type="text" name="department" class="form-control" id="department" autocomplete="off">
                                         </div>
                                     </div>
 

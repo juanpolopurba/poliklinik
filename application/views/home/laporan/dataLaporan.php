@@ -1,4 +1,6 @@
-<div class="px-1 container-fluid">
+<div class="px-4 container-fluid">
+    <?php echo $this->session->flashdata('message') ?>
+    <?php echo validation_errors(); ?>
     <div class="py-0 d-inline">
         <div class="row mb-3 justify-content-center">
             <div class="col">
@@ -12,9 +14,12 @@
                         <a href="<?= base_url('home/dashboardUser') ?>" class="mx-1"><button type="button" class="btn btn-info tombolTambahData text-center fw-bold">
                                 <i class="fas fa-house-user"></i> Dashboard
                             </button></a>
-                        <a href="<?= base_url('/home/viewLaporan') ?>" class="me-1"><button type="button" class="btn btn-primary tombolTambahData text-center fw-bold">
+                        <a href="<?= base_url('/home/dataLaporan') ?>" class="me-1"><button type="button" class="btn btn-primary tombolTambahData text-center fw-bold">
                                 <i class="fa fa-retweet"></i> Refresh
                             </button></a>
+                        <button type="button" class="btn btn-info text-center fw-bold" data-bs-toggle="modal" data-bs-target="#modalTopDiagnosa">
+                            <i class="fas fa-file-alt"></i> Top 10 Diagnosa
+                        </button>
                     </div>
                 </div>
             </div>
@@ -22,12 +27,9 @@
             </div>
         </div>
     </div>
-
-    <?php echo $this->session->flashdata('message') ?>
-    <?php echo validation_errors(); ?>
     <div class="content">
         <div class="card mb-5" id="card_tblLaporan">
-            <div class="card-header row d-flex-inline align-items-center">
+            <div class="card-header align-items-center">
                 <div class="row row-col-3">
                     <div class="col title-card">
                         <h4>DATA PASIEN POLIKLINIK</h4>
@@ -105,7 +107,7 @@
                                         <td>PT. TIRTA INVESTAMA</td>
                                         <td><?= $pasien->Jk; ?></td>
                                         <td><?= $pasien->ketBerobat; ?></td>
-                                        <td><?= $pasien->keluhan; ?></td>
+                                        <td style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><?= $pasien->keluhan; ?></td>
                                         <td><?= $ketPasien ?></td>
                                         <td><?= $pasien->KetDiagnosa ?></td>
                                         <td><a href="<?= base_url('home/laporanByTrx/' . $pasien->trxId); ?>" class="btn btn-sm btn-info fw-bold"><i class="fas fa-notes-medical text-center"></i> Data Pasien</a></td>
@@ -117,7 +119,82 @@
                 </div>
             </div>
         </div>
+        <!-- Modal TOP 10 Diagnosa Start -->
+        <div class="modal fade" id="modalTopDiagnosa" tabindex="-1" aria-labelledby="modalTopDiagnosaLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form action="<?= base_url('home/cetakTopDiagnosa'); ?>" method="post">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="modalTopDiagnosaLabel">TOP 10 DIAGNOSA</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="input-group mb-3">
+                                <input type="month" class="form-control" name="topDiagnosa" id="topDiagnosa1" placeholder=" Pilih Bulan" aria-label="topDiagnosa1" aria-describedby="buttonTopDiagnosa">
+                            </div>
+                            <!-- Tabel untuk menampilkan data Top 10 Diagnosa -->
+                            <table class="table-hover table table-bordered text-center border border-dark" id="tbl_topTen">
+                                <thead>
+                                    <tr>
+                                        <th class="no-sort bg-primary text-white text-center align-middle border border-dark">No</th>
+                                        <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Nama Diagnosa</th>
+                                        <th class="no-sort bg-primary text-white text-center align-middle border border-dark">Jumlah Terdiagnosa</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Data akan dimuat secara dinamis melalui AJAX -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tutup</button>
+                            <button type="submit" class="btn btn-primary" data-bs-dismiss="modal">Cetak</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- Modal TOP 10 Diagnosa End -->
     </div>
+    <!-- Tabel TOP 10 Diagnosa Start -->
+    <script>
+        $(document).ready(function() {
+            $('#topDiagnosa1').on('change', function() {
+                // Ambil nilai bulan dari input
+                var selectedMonth = $(this).val();
+
+                // Kirim permintaan AJAX ke server untuk mendapatkan data Top 10 Diagnosa
+                $.ajax({
+                    url: '<?= base_url('home/getTopDiagnosa'); ?>',
+                    type: 'post',
+                    data: {
+                        selectedMonth: selectedMonth
+                    },
+                    dataType: 'json',
+                    success: function(response) {
+                        // Bersihkan isi tabel sebelum memasukkan data baru
+                        $('#tbl_topTen tbody').empty();
+
+                        // Masukkan data baru ke dalam tabel
+                        for (var i = 0; i < response.length; i++) {
+                            var row = '<tr>' +
+                                '<td>' + (i + 1) + '</td>' +
+                                '<td>' + response[i].diagnosis + '</td>' +
+                                '<td>' + response[i].total + '</td>' +
+                                '</tr>';
+                            $('#tbl_topTen tbody').append(row);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error(xhr.responseText);
+                    }
+                });
+            });
+        });
+    </script>
+
+    <!-- Tabel TOP 10 Diagnosa End -->
+
     <!-- Validasi Form Expot Excel Start -->
     <script>
         document.getElementById("formExportRange").addEventListener("submit", function(event) {
@@ -151,38 +228,6 @@
     </script>
     <!-- Validasi Form Expot Excel End -->
 
-    <!-- Validasi Form Sorting Data Start -->
-    <script>
-        document.getElementById("formSort").addEventListener("submit", function(event) {
-            const tanggalStart = document.getElementById("tanggal_sort_awal").value;
-            const tanggalEnd = document.getElementById("tanggal_sort_akhir").value;
-            const tanggalStartError = document.getElementById("tanggal_sortAwal_error");
-            const tanggalEndError = document.getElementById("tanggal_sortAkhir_error");
-
-            // Cek apakah kedua tanggal diisi
-            if (tanggalStart === "" || tanggalEnd === "") {
-                event.preventDefault(); // Hentikan pengiriman formulir
-
-                // Tampilkan pesan kesalahan kustom
-                if (tanggalStart === "") {
-                    tanggalStartError.textContent = "Tanggal Awal harus diisi.";
-                } else {
-                    tanggalStartError.textContent = "";
-                }
-
-                if (tanggalEnd === "") {
-                    tanggalEndError.textContent = "Tanggal Akhir harus diisi.";
-                } else {
-                    tanggalEndError.textContent = "";
-                }
-            } else {
-                // Bersihkan pesan kesalahan jika kedua tanggal diisi
-                tanggalStartError.textContent = "";
-                tanggalEndError.textContent = "";
-            }
-        });
-    </script>
-    <!-- Validasi Form Sorting Data End -->
     <script>
         flatpickr("#tanggal_start", {
             dateFormat: "Y-m-d",

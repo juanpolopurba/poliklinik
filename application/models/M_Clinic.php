@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') or exit('No direct script access allowed');
 
-class M_Visual extends CI_Model
+class M_Clinic extends CI_Model
 {
 
     public function delete_data($where, $table)
@@ -230,6 +230,16 @@ class M_Visual extends CI_Model
             return false;
         }
     }
+
+    function getKategoriDiagnosa(): array
+    {
+        $this->db->select('kategori');
+        $this->db->distinct();
+        $query = $this->db->get('tbm_diagnosa');
+
+        return $query->result();
+    }
+
     // Models Untuk Query Data Diagnosa End
 
     // Models untuk query Obat Start
@@ -317,7 +327,9 @@ class M_Visual extends CI_Model
         $this->db->select('
             tbl_pasien.*, 
             tbl_diagnosa.KetDiagnosa, 
-            tbl_diagnosa.terapi, 
+            tbl_diagnosa.terapi,
+            tbl_diagnosa.subjective, 
+            tbl_diagnosa.objective, 
             tbl_diagnosa.created_by, 
             tbl_resep.KeteranganObt, 
             tbl_resep.quantity, 
@@ -328,6 +340,36 @@ class M_Visual extends CI_Model
         $this->db->join('tbl_resep', 'tbl_pasien.trxId = tbl_resep.trxId', 'left');
         $this->db->order_by('tglRegis', 'desc');
         $this->db->where('status', 'Selesai Pengobatan');
+
+        $query = $this->db->get();
+
+        if ($query->num_rows() > 0) {
+            return $query->result();
+        } else {
+            return array(); // Data tidak ditemukan
+        }
+    }
+
+    function combinedDataLaporanExcel($tglAwal, $tglAkhir)
+    {
+        $this->db->select('
+            tbl_pasien.*, 
+            tbl_diagnosa.KetDiagnosa, 
+            tbl_diagnosa.terapi, 
+            tbl_diagnosa.subjective, 
+            tbl_diagnosa.objective, 
+            tbl_diagnosa.created_by, 
+            tbl_resep.KeteranganObt, 
+            tbl_resep.quantity, 
+            tbl_resep.aturan
+            ');
+        $this->db->from('tbl_pasien');
+        $this->db->join('tbl_diagnosa', 'tbl_pasien.trxId = tbl_diagnosa.trxId', 'left');
+        $this->db->join('tbl_resep', 'tbl_pasien.trxId = tbl_resep.trxId', 'left');
+        $this->db->order_by('tglRegis', 'desc');
+        $this->db->where('status', 'Selesai Pengobatan');
+        $this->db->where('tglRegis >=', $tglAwal);
+        $this->db->where('tglRegis <=', $tglAkhir);
 
         $query = $this->db->get();
 
@@ -392,10 +434,25 @@ class M_Visual extends CI_Model
         return $query->result();
     }
 
-    public function getTopDiagnosa()
+
+    public function getTopDiagnosaAll()
     {
         $this->db->select('diagnosis, COUNT(diagnosis) as total');
-        $this->db->from('tbl_laporan'); // Gantilah dengan nama tabel diagnosa Anda
+        $this->db->from('tbl_laporan');
+        $this->db->group_by('diagnosis');
+        $this->db->order_by('total', 'DESC');
+        $this->db->limit(10);
+
+        $query = $this->db->get();
+        return $query->result();
+    }
+
+    public function getTopDiagnosa($selectedMonth)
+    {
+        $this->db->select('diagnosis, COUNT(*) as total');
+        $this->db->from('tbl_laporan');
+        $this->db->where('MONTH(tglRegis)', date('m', strtotime($selectedMonth)));
+        $this->db->where('YEAR(tglRegis)', date('Y', strtotime($selectedMonth)));
         $this->db->group_by('diagnosis');
         $this->db->order_by('total', 'DESC');
         $this->db->limit(10);
@@ -407,7 +464,7 @@ class M_Visual extends CI_Model
     function getLaporanBerobatLuar($tglAwal, $tglAkhir)
     {
         $this->db->select('*');
-        $this->db->from('tbl_berobat_luar'); // Ganti 'nama_tabel' dengan nama tabel yang sesuai
+        $this->db->from('tbl_berobat_luar');
         $this->db->where('tglTerimaForm >=', $tglAwal);
         $this->db->where('tglTerimaForm <=', $tglAkhir);
         $this->db->order_by('tglTerimaForm', 'asc');
@@ -418,6 +475,26 @@ class M_Visual extends CI_Model
     // Model Untuk Query Data Laporan END
 
     // Models Surat Start
+    function getDataSuratSakit($trxId)
+    {
+        $this->db->select("*");
+        $this->db->from("tbl_surat_sakit");
+        $this->db->where("trxId", $trxId);
+
+        $query = $this->db->get();
+        return $query->result();
+    }
+
+    function getDataSuratRujuk($trxId)
+    {
+        $this->db->select("*");
+        $this->db->from("tbl_surat_rujuk");
+        $this->db->where("trxId", $trxId);
+
+        $query = $this->db->get();
+        return $query->result();
+    }
+
     public function cekSuratSakit($id): bool
     {
         $this->db->where('trxId', $id);

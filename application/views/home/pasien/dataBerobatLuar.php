@@ -4,11 +4,8 @@
     <form id="formUser" action="<?= base_url('home/inputDataBerobatLuar/'); ?>" method="post" autocomplete="off">
         <div class="col-md mx-5">
             <div class="row">
-                <div class="col">
+                <div class="col text-center">
                     <span class="h2">Input Data Berobat Luar</span>
-                </div>
-                <div class="col text-end">
-                    <span class="h5"><?= date("d-m-Y ~ h:i") ?></span>
                 </div>
                 <hr class="mt-1">
             </div>
@@ -40,7 +37,10 @@
                         <label for="plant" class="form-label control-label">Plant</label>
                         <input type="text" name="plant" class="form-control" id="plant" readonly autocomplete="off">
                     </div>
-
+                    <div class=" mb-2">
+                        <label for="tglTerimaForm" class="form-label control-label">Tanggal Terima Form</label>
+                        <input type="text" class="form-control" id="tglTerimaForm" name="tglTerimaForm" value="<?= date('Y-m-d'); ?>" disabled>
+                    </div>
                 </div>
                 <div class="col-md-6">
                     <div class=" mb-2">
@@ -55,10 +55,6 @@
                         <label for="namaDokter" class="form-label control-label">Nama Dokter</label>
                         <input type="text" name="namaDokter" class="form-control" id="namaDokter" value="<?= set_value('namaDokter'); ?>" oninput="this.value = this.value.toUpperCase()" placeholder="Nama Dokter">
                     </div>
-                    <div class="mb-2">
-                        <label for="diagnosa" class="form-label control-label">Diagnosa</label>
-                        <input type="text" name="diagnosa" class="form-control" id="diagnosa" value="<?= set_value('diagnosa'); ?>" placeholder="Diagnosa">
-                    </div>
                     <label for="tglAwalSurDok" class="form-label control-label">Keterangan Surat Dokter</label>
                     <div class="input-group mb-2">
                         <span class="input-group-text">Dari</span>
@@ -66,16 +62,21 @@
                         <span class="input-group-text">Sampai</span>
                         <input type="date" class="form-control" placeholder="Tanggal Akhir" aria-label="Tanggal-Akhir" id="tglAkhirSurDok" name="tglAkhirSurDok">
                     </div>
-                    <div class="col">
-                        <div class=" mb-2">
-                            <label for="tglTerimaForm" class="form-label control-label">Tanggal Terima Form</label>
-                            <input type="text" class="form-control" id="tglTerimaForm" name="tglTerimaForm" value="<?= date('Y-m-d'); ?>" disabled>
-                        </div>
-
-                        <div class="float-end pt-5 pb-3">
-                            <a class="btn btn-danger fw-bold mx-2" href="<?= base_url() . 'home' ?><?= ($login['roleId'] == 'DOKTER') ? '/dashboardDokter' : '/dashboardUser'; ?>"><i class="fas fa-times"></i> Tutup</a>
-                            <button type="submit" class="btn btn-success fw-bold" onclick="submitResultUser(event)"> <i class='fas fa-plus-circle'> </i> Tambah Data</button>
-                        </div>
+                    <div class="mb-2">
+                        <label for="keterangan" class="form-label control-label">Keterangan Pengobatan</label>
+                        <input type="text" name="keterangan" class="form-control" id="keterangan" value="<?= set_value('keterangan'); ?>" placeholder="Keterangan Pengobatan">
+                    </div>
+                    <div class="mb-2">
+                        <label for="diagnosa" class="form-label control-label">Diagnosa</label>
+                        <input type="text" name="diagnosa" class="form-control" id="diagnosa" value="<?= set_value('diagnosa'); ?>" placeholder="Diagnosa">
+                    </div>
+                    <div class="mb-2">
+                        <label for="therapi" class="form-label control-label">Obat Yang Diberikan</label>
+                        <input type="text" name="therapi" class="form-control" id="therapi" value="<?= set_value('therapi'); ?>" placeholder="Obat Yang Di Berikan">
+                    </div>
+                    <div class="float-end pt-5 pb-3">
+                        <a class="btn btn-danger fw-bold mx-2" href="<?= base_url() . 'home' ?><?= ($login['roleId'] == 'DOKTER') ? '/dashboardDokter' : '/dashboardUser'; ?>"><i class="fas fa-times"></i> Tutup</a>
+                        <button type="submit" class="btn btn-success fw-bold" onclick="submitResultUser(event)"> <i class='fas fa-plus-circle'> </i> Tambah Data</button>
                     </div>
                 </div>
             </div>
@@ -84,7 +85,7 @@
 </div>
 
 <script>
-    // Start Multitag Petugas Visual
+    // Start Multitag Diagnosa
     var input = document.querySelector('input[id=diagnosa]')
     var tagify = new Tagify(input, {
 
@@ -97,8 +98,12 @@
             position: "input",
             enabled: 0
         }
-    })
-    // End Multitag Petugas Visual
+    });
+    // End Multitag Diagnosa
+    // Start Multitag Therapi
+    var input = document.querySelector('input[id=therapi]')
+    var tagify = new Tagify(input)
+    // End Multitag Therapi
 </script>
 <script>
     function autofillData() {
@@ -189,9 +194,11 @@
         dateFormat: "Y-m-d", // Format tanggal yang diinginkan
     });
     flatpickr("#tglAwalSurDok", {
+        maxDate: "today",
         dateFormat: "Y-m-d", // Format tanggal yang diinginkan
     });
     flatpickr("#tglAkhirSurDok", {
+        maxDate: "today",
         dateFormat: "Y-m-d", // Format tanggal yang diinginkan
     });
 </script>
